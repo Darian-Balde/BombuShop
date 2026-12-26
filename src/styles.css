@@ -68,3 +68,49 @@
 @media(max-width:700px){.main-nav{display:none}.hero{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:48px 25px 60px}.hero-copy{order:0;padding:0}.hero h1{font-size:clamp(48px,9vw,62px);letter-spacing:-1.8px}.hero-art-wrap{order:1;height:330px;margin-top:10px}.hero-art{height:305px;width:245px}.hero-orbit{width:280px;height:280px}.orbit-two{width:230px;height:230px}.hero-side-note{right:3%;top:34px;font-size:7px}.hero-index{bottom:3px}.detail-modal{grid-template-columns:1fr;max-width:480px;max-height:92vh}.detail-art,.detail-art .product-photo{height:380px;min-height:380px}.detail-copy{padding:28px 30px 32px}.detail-copy h2{font-size:32px}}
 @media(max-width:560px){.site-header{padding-left:18px;padding-right:18px;height:64px}.wordmark-premium{font-size:14px;letter-spacing:2px}.hero{padding:45px 24px 54px;min-height:0}.hero h1{font-size:clamp(42px,11vw,57px);letter-spacing:-1.6px}.hero-art-wrap{height:320px;margin-top:5px}.hero-art{height:300px;width:238px}.hero-orbit{width:275px;height:275px}.orbit-two{width:225px;height:225px}.hero-side-note{right:0;top:40px;font-size:7px}.hero-bottom{left:24px;right:24px}.collection{padding:68px 5% 76px}.section-head h2{font-size:37px}.demo-note{margin:-10px 0 22px;font-size:7px;letter-spacing:1px}.detail-modal{grid-template-columns:1fr;max-width:440px;max-height:91vh}.detail-art,.detail-art .product-photo{height:335px;min-height:335px}.detail-copy{padding:28px 27px 30px}.detail-copy h2{font-size:31px}.accords-panel ul{gap:8px}.closing-mark{height:48px;width:48px}}
 @media(prefers-reduced-motion:reduce){.hero-copy,.hero-art,.product-card,.modal-backdrop,.detail-modal,.accord-track i{animation:none!important;transition:none!important;transform:none!important}.product-card{opacity:1!important}}
+
+/* Carrusel audiovisual de fragancias destacadas. */
+.hero-carousel{position:relative;isolation:isolate;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:center;min-height:690px;padding-top:82px;padding-bottom:92px;overflow:hidden;background:radial-gradient(ellipse at 76% 43%,color-mix(in srgb,var(--scene-glow),transparent 18%) 0%,transparent 43%),linear-gradient(112deg,var(--scene-base) 0%,color-mix(in srgb,var(--scene-base),#1b2020 23%) 100%);transition:background 1s ease}
+.hero-carousel:after{display:none}
+.carousel-atmosphere{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.carousel-atmosphere i{position:absolute;display:block;border-radius:50%;background:var(--scene-glow);opacity:.12;filter:blur(2px);animation:ambient-drift 13s ease-in-out infinite alternate}
+.carousel-atmosphere i:nth-child(1){width:150px;height:150px;right:18%;top:9%;animation-duration:16s}
+.carousel-atmosphere i:nth-child(2){width:48px;height:48px;right:8%;top:30%;opacity:.25;animation-duration:10s}
+.carousel-atmosphere i:nth-child(3){width:78px;height:78px;right:38%;bottom:18%;opacity:.15;animation-duration:18s}
+.carousel-atmosphere b{position:absolute;right:17%;top:8%;width:440px;height:440px;border:1px solid color-mix(in srgb,var(--scene-accent),transparent 89%);border-radius:50%;box-shadow:0 0 120px color-mix(in srgb,var(--scene-glow),transparent 83%);animation:ambient-breathe 8s ease-in-out infinite}
+.hero-carousel .hero-copy{padding:0 0 22px;max-width:510px}
+.hero-brand{margin:0 0 21px;font-size:9px;letter-spacing:2.2px;color:var(--scene-accent);text-transform:uppercase}
+.hero-brand span,.hero-meta span{padding:0 5px;opacity:.65}
+.hero-carousel h1{font-size:clamp(54px,6.2vw,88px);line-height:.98;letter-spacing:-3.2px;margin:0 0 18px;text-wrap:balance;max-width:600px}
+.hero-meta{margin:0 0 19px;color:#e4ded2;font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+.hero-description{max-width:380px;color:#c3c5c1;font-size:13px;line-height:1.8;margin:0 0 23px}
+.hero-price-row{display:flex;align-items:baseline;gap:11px;margin-bottom:24px}
+.hero-price-row strong{font:500 16px var(--serif);color:#f7f1e7}
+.hero-price-row span{font-size:9px;color:#aeb4af}
+.hero-actions{display:flex;align-items:center;gap:26px}
+.hero-carousel .hero-cta{appearance:none;border:0;border-bottom:1px solid var(--scene-accent);border-radius:0;background:transparent;color:#f6f1e8;padding:0 0 11px;cursor:pointer;transition:gap .24s,color .24s}
+.hero-carousel .hero-cta:hover{gap:26px;color:var(--scene-accent)}
+.hero-secondary{font-size:10px;color:#d7d4cb;border-bottom:1px solid #c4c5bd55;padding-bottom:10px;transition:color .2s}
+.hero-secondary:hover{color:var(--scene-accent)}
+.hero-carousel .hero-art-wrap{height:500px;z-index:1}
+.hero-carousel .hero-orbit{width:460px;height:460px;border-color:color-mix(in srgb,var(--scene-accent),transparent 78%)}
+.hero-carousel .orbit-two{width:370px;height:370px;border-color:color-mix(in srgb,var(--scene-accent),transparent 85%)}
+.hero-carousel .hero-art{width:min(405px,74%);height:500px;transform:none;animation:product-float 7s ease-in-out infinite}
+.hero-carousel .hero-art .artwork{box-shadow:0 34px 75px #0004}
+.hero-carousel .hero-side-note{right:-2%;top:16%;color:#e5deca;opacity:.68;font-size:7px;letter-spacing:1.7px}
+.hero-carousel .hero-bottom{left:max(calc((100% - 1120px)/2),8%);right:max(calc((100% - 1120px)/2),8%);padding:17px 0;border-color:#ffffff2b;color:#c6c5bd;z-index:2}
+.carousel-controls{display:flex;align-items:center;gap:11px}
+.carousel-count{display:flex;align-items:center;gap:9px;font:11px var(--serif);letter-spacing:1px;color:#f0e8d7}
+.carousel-count i{display:block;width:29px;height:1px;background:#c6b68f7a}
+.carousel-dots{display:flex;align-items:center;gap:6px;margin:0 7px}
+.carousel-dots button{width:5px;height:5px;padding:0;border:0;border-radius:20px;background:#e6e2d4aa;cursor:pointer;transition:width .25s,background .25s}
+.carousel-dots button.active{width:24px;background:var(--scene-accent)}
+.carousel-arrow,.carousel-pause{width:31px;height:31px;display:grid;place-items:center;border:1px solid #ffffff3e;border-radius:50%;background:#ffffff08;color:#efece4;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.carousel-arrow:hover,.carousel-pause:hover{background:#ffffff19;border-color:var(--scene-accent);transform:translateY(-1px)}
+@keyframes ambient-drift{0%{transform:translate3d(-10px,8px,0) scale(.92)}100%{transform:translate3d(18px,-17px,0) scale(1.08)}}
+@keyframes ambient-breathe{0%,100%{transform:scale(.97);opacity:.5}50%{transform:scale(1.04);opacity:.9}}
+@media(max-width:900px){.hero-carousel{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);min-height:620px;padding-left:6%;padding-right:6%}.hero-carousel h1{font-size:clamp(49px,7vw,72px)}.hero-carousel .hero-art-wrap{height:420px}.hero-carousel .hero-art{height:410px;width:min(350px,80%)}.hero-carousel .hero-orbit{width:360px;height:360px}.hero-carousel .orbit-two{width:290px;height:290px}.hero-carousel .hero-bottom{left:6%;right:6%}}
+@media(max-width:700px){.hero-carousel{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:48px 25px 76px}.hero-carousel .hero-copy{order:0;max-width:100%;padding:0}.hero-carousel h1{font-size:clamp(50px,10vw,68px);line-height:1;letter-spacing:-2.1px;max-width:100%;margin-bottom:14px}.hero-description{font-size:12px;max-width:430px;margin-bottom:16px}.hero-brand{margin-bottom:15px}.hero-meta{margin-bottom:14px}.hero-price-row{margin-bottom:19px}.hero-carousel .hero-art-wrap{order:1;height:345px;margin-top:1px}.hero-carousel .hero-art{height:320px;width:245px}.hero-carousel .hero-orbit{width:285px;height:285px}.hero-carousel .orbit-two{width:225px;height:225px}.hero-carousel .hero-side-note{right:2%;top:8%;font-size:7px}.hero-carousel .hero-bottom{left:25px;right:25px;gap:12px}.carousel-footer>span{font-size:7px;letter-spacing:1px}.carousel-controls{gap:7px}.carousel-count{font-size:9px}.carousel-count i{width:16px}.carousel-dots{gap:5px;margin:0 2px}.carousel-arrow,.carousel-pause{width:28px;height:28px}}
+@media(max-width:480px){.hero-carousel{padding:42px 21px 74px}.hero-carousel h1{font-size:clamp(43px,10.6vw,54px)}.hero-actions{gap:20px}.hero-carousel .hero-art-wrap{height:305px}.hero-carousel .hero-art{height:285px;width:220px}.hero-carousel .hero-orbit{width:255px;height:255px}.hero-carousel .orbit-two{width:210px;height:210px}.hero-carousel .hero-bottom{left:21px;right:21px}.carousel-footer>span{max-width:76px;line-height:1.4}.carousel-count{display:none}}
+@media(prefers-reduced-motion:reduce){.carousel-atmosphere i,.carousel-atmosphere b{animation:none!important}.hero-carousel .hero-art{animation:none!important}.hero-carousel{transition:none!important}}
+.site-header{position:sticky;top:0;z-index:5;background:var(--paper)}

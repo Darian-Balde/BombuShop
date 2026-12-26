@@ -5,7 +5,7 @@ export default function PerfumeArtwork({ perfume, large = false }: { perfume: Pe
   if (perfume.imagePath) {
     return <div className={`artwork product-photo ${large ? 'artwork-large' : ''}`} role="img" aria-label={`Imagen conceptual profesional de ${perfume.name}`}>
       <img src={perfume.imagePath} alt="" />
-      <span className="artwork-number">ARMAF · TROPICAL COLLECTION</span>
+      <span className="artwork-number">{perfume.brand.toLocaleUpperCase('es')} · {perfume.tone.toLocaleUpperCase('es')}</span>
       {!large && <span className="artwork-caption">EAU DE PARFUM</span>}
     </div>
   }

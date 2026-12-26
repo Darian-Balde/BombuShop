@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Sauvage, presentación de muestra</title>
+  <desc id="desc">Frasco azul profundo sobre un paisaje nocturno y mineral.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#07152b"/><stop offset=".48" stop-color="#1c3650"/><stop offset="1" stop-color="#07121f"/></linearGradient>
+    <radialGradient id="glow" cx="74%" cy="42%" r="46%"><stop stop-color="#7fabc0" stop-opacity=".4"/><stop offset="1" stop-color="#172d43" stop-opacity="0"/></radialGradient>
+    <linearGradient id="glass" x1="0" x2="1"><stop stop-color="#060d19"/><stop offset=".22" stop-color="#224265"/><stop offset=".47" stop-color="#101a2b"/><stop offset=".76" stop-color="#2f5474"/><stop offset="1" stop-color="#070e18"/></linearGradient>
+    <linearGradient id="silver" x1="0" x2="1"><stop stop-color="#758a9a"/><stop offset=".45" stop-color="#e1e4e2"/><stop offset="1" stop-color="#596a76"/></linearGradient>
+    <filter id="shadow" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="19"/></filter>
+  </defs>
+  <rect width="900" height="1000" fill="url(#bg)"/><rect width="900" height="1000" fill="url(#glow)"/>
+  <path d="M0 790 160 703l98 35 130-98 101 64 131-126 118 65 162-97v454H0Z" fill="#111f2a" opacity=".82"/>
+  <path d="M0 841q194-74 356-17t544-33v209H0Z" fill="#09131d"/>
+  <ellipse cx="451" cy="834" rx="229" ry="46" fill="#000" opacity=".58" filter="url(#shadow)"/>
+  <ellipse cx="451" cy="826" rx="172" ry="12" fill="#93b6c2" opacity=".36"/>
+  <g>
+    <rect x="383" y="174" width="136" height="126" rx="4" fill="#090d13" stroke="#66727d" stroke-width="3"/>
+    <path d="M400 182v110M503 182v110" stroke="#8b969a" stroke-opacity=".25" stroke-width="4"/>
+    <path d="M350 286h202v49H350z" fill="url(#silver)"/>
+    <path d="M311 339q0-25 27-28h226q27 3 27 28l24 73v342q0 55-51 68H338q-51-13-51-68V412z" fill="url(#glass)" stroke="#8095a2" stroke-width="4"/>
+    <path d="M310 381q12-28 32-30v434q-24-4-31-35z" fill="#c0d3dc" opacity=".12"/>
+    <path d="M337 476h226v142H337z" fill="#14243a" fill-opacity=".3" stroke="#a9c0cc" stroke-opacity=".35"/>
+    <text x="450" y="535" text-anchor="middle" fill="#e8edf0" font-family="Georgia,serif" font-size="31" letter-spacing="8">SAUVAGE</text>
+    <text x="450" y="567" text-anchor="middle" fill="#b7c4cb" font-family="Arial,sans-serif" font-size="12" letter-spacing="5">EAU DE TOILETTE</text>
+    <text x="450" y="593" text-anchor="middle" fill="#a9b6c0" font-family="Arial,sans-serif" font-size="10" letter-spacing="3">100 ML</text>
+  </g>
+  <text x="58" y="74" fill="#cad3d6" font-family="Arial,sans-serif" font-size="13" letter-spacing="5">BOMBU.SHOP · PERFUMERÍA</text><path d="M58 94h72" stroke="#b9a474" stroke-width="1"/>
+  <text x="842" y="932" text-anchor="end" fill="#e0e4e4" opacity=".74" font-family="Georgia,serif" font-size="14" letter-spacing="3">DIOR · FRESH WOODY</text>
+</svg>

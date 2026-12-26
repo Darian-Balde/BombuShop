@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowRight, Search, X } from 'lucide-react'
+import { ArrowRight, Search, X } from 'lucide-react'
+import FeaturedCarousel from './components/FeaturedCarousel'
 import PerfumeCard from './components/PerfumeCard'
 import PerfumeArtwork from './components/PerfumeArtwork'
 import { perfumes, tones, type Perfume } from './data/perfumes'
@@ -43,21 +44,7 @@ function App() {
     </header>
 
     <main>
-      <section className="hero" id="inicio">
-        <div className="hero-copy">
-          <div className="hero-rule" />
-          <h1>La esencia<br />de lo <em>extraordinario.</em></h1>
-          <p>Fragancias seleccionadas para quienes saben que los detalles también dejan huella.</p>
-          <a className="hero-cta" href="#catalogo">Descubrí la colección <ArrowDown size={16} /></a>
-        </div>
-        <div className="hero-art-wrap">
-          <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
-          <div className="hero-art"><PerfumeArtwork perfume={perfumes[0]} large /></div>
-          <span className="hero-side-note">ODYSSEY BA HA MAS<br />ARMAF</span>
-          <span className="hero-index">01 — 09</span>
-        </div>
-        <div className="hero-bottom"><span>FRAGANCIAS QUE DEJAN HUELLA</span><span>JUJUY · ARGENTINA</span></div>
-      </section>
+      <FeaturedCarousel onSelect={setSelected} />
 
       <section className="collection" id="catalogo">
         <div className="section-head">
