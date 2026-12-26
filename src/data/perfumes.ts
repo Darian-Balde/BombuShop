@@ -12,10 +12,24 @@ export type Perfume = {
   color: string
   accent: string
   bottle: 'round' | 'square' | 'tall'
+  imagePath?: string
+  audience?: string
+  accords?: { name: string; intensity: number; color: string }[]
 }
 
 // Productos ficticios para que el prototipo pueda presentarse antes de recibir el catálogo real.
 export const perfumes: Perfume[] = [
+  { id: 9, name: 'Odyssey BA HA MAS', brand: 'Armaf', volume: 100, tone: 'Marino', state: 'Disponible', price: 89900, notes: 'Marino · Acuático · Frutado · Dulce', description: 'Una salida marina y luminosa que se abre hacia acordes tropicales frutados y un fondo cálido, suave y ambarado.', color: '#93b8b6', accent: '#27494a', bottle: 'square', imagePath: '/products/odyssey-ba-hamas.svg', audience: 'Unisex · Tropical Collection', accords: [
+    { name: 'Marino', intensity: 100, color: '#174f8c' },
+    { name: 'Acuático', intensity: 91, color: '#42b8c7' },
+    { name: 'Frutado', intensity: 77, color: '#ef694a' },
+    { name: 'Dulce', intensity: 66, color: '#e85d72' },
+    { name: 'Fresco', intensity: 57, color: '#91d6d4' },
+    { name: 'Salado', intensity: 47, color: '#9db8b4' },
+    { name: 'Ozónico', intensity: 39, color: '#91a5a3' },
+    { name: 'Aromático', intensity: 31, color: '#82a077' },
+    { name: 'Ámbar', intensity: 23, color: '#c77d58' },
+  ] },
   { id: 1, name: 'Santal 33', brand: 'Maison Louis Marie', volume: 100, tone: 'Amaderado', state: 'Disponible', price: 89500, notes: 'Sándalo · Cedro · Cardamomo', description: 'Una composición cálida y envolvente, inspirada en paisajes abiertos y maderas suaves.', color: '#d6b98d', accent: '#876749', bottle: 'square' },
   { id: 2, name: 'Neroli Portofino', brand: 'Tom Ford', volume: 50, tone: 'Cítrico', state: 'Disponible', price: 128000, notes: 'Neroli · Bergamota · Ámbar', description: 'Una fragancia luminosa con cítricos frescos y un corazón floral de neroli.', color: '#c4d0bd', accent: '#778a70', bottle: 'tall' },
   { id: 3, name: 'Good Girl', brand: 'Carolina Herrera', volume: 80, tone: 'Dulce', state: 'En camino', price: 112000, notes: 'Almendra · Jazmín · Cacao', description: 'Contrastes dulces y florales en una fragancia intensa, moderna y con mucha personalidad.', color: '#c5a6a2', accent: '#805a58', bottle: 'round' },
@@ -26,4 +40,4 @@ export const perfumes: Perfume[] = [
   { id: 8, name: 'Idôle', brand: 'Lancôme', volume: 75, tone: 'Floral', state: 'Disponible', price: 99000, notes: 'Rosa · Jazmín · Almizcle blanco', description: 'Una rosa limpia y radiante se encuentra con un fondo suave y delicado.', color: '#dfc0b9', accent: '#a57269', bottle: 'tall' },
 ]
 
-export const tones = ['Todos', 'Amaderado', 'Cítrico', 'Dulce', 'Floral', 'Especiado', 'Fresco', 'Oriental']
+export const tones = ['Todos', 'Marino', 'Amaderado', 'Cítrico', 'Dulce', 'Floral', 'Especiado', 'Fresco', 'Oriental']

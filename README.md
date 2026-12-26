@@ -25,6 +25,8 @@ npm run preview
 
 La compilación queda en `dist/`. El catálogo actual contiene productos y precios ficticios para presentar el prototipo; se reemplazarán cuando el cliente defina su selección real. Las imágenes del prototipo son ilustraciones temporales creadas para la interfaz.
 
+En la fase de prototipo también se incorporó una ilustración editorial original de Odyssey BA HA MAS de Armaf y un gráfico de acordes de intensidad relativa. El gráfico es orientativo; tanto el precio de muestra como el perfil deberán validarse con el cliente antes de una publicación comercial. El prompt propuesto para el nuevo logotipo está en `docs/logo-prompt.md`.
+
 ## Estructura inicial
 
 - `src/App.tsx`: página y estado de búsqueda, filtros y detalle.

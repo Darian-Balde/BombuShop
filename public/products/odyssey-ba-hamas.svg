@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Odyssey BA HA MAS de Armaf</title>
+  <desc id="desc">Presentación editorial de una botella negra de perfume con etiqueta tropical, sobre un fondo marino oscuro.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#122426"/><stop offset=".52" stop-color="#253d3c"/><stop offset="1" stop-color="#0b1718"/></linearGradient>
+    <radialGradient id="halo" cx="50%" cy="42%" r="56%"><stop stop-color="#8b9476" stop-opacity=".44"/><stop offset="1" stop-color="#183132" stop-opacity="0"/></radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2=".15"><stop stop-color="#070a0b"/><stop offset=".28" stop-color="#202626"/><stop offset=".49" stop-color="#0b1011"/><stop offset=".76" stop-color="#303431"/><stop offset="1" stop-color="#090d0e"/></linearGradient>
+    <linearGradient id="cap" x1="0" x2="1"><stop stop-color="#07090a"/><stop offset=".47" stop-color="#313332"/><stop offset="1" stop-color="#090b0c"/></linearGradient>
+    <linearGradient id="gold" x1="0" x2="1"><stop stop-color="#8d7040"/><stop offset=".45" stop-color="#e4c27b"/><stop offset="1" stop-color="#82633d"/></linearGradient>
+    <linearGradient id="label" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dc7254"/><stop offset=".27" stop-color="#d3a744"/><stop offset=".53" stop-color="#47786c"/><stop offset=".8" stop-color="#e67856"/><stop offset="1" stop-color="#3a5960"/></linearGradient>
+    <pattern id="tropical" width="155" height="155" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+      <rect width="155" height="155" fill="url(#label)"/>
+      <path d="M20 113C42 56 77 36 124 34 97 70 80 102 20 113Z" fill="#133c3d" opacity=".9"/>
+      <path d="M21 112Q73 70 123 35M96 148Q100 100 148 79M11 34Q52 45 74 2" fill="none" stroke="#e5cb7b" stroke-width="5" opacity=".85"/>
+      <circle cx="44" cy="30" r="15" fill="#d55848"/><circle cx="125" cy="128" r="20" fill="#f0bf4f"/>
+      <path d="M138 12l-20 36-10-35M41 154l24-34 11 34" fill="#76a38a" opacity=".95"/>
+    </pattern>
+    <filter id="shadow" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="19"/></filter>
+  </defs>
+  <rect width="900" height="1000" fill="url(#bg)"/><rect width="900" height="1000" fill="url(#halo)"/>
+  <path d="M0 790Q180 742 355 785T900 764V1000H0Z" fill="#101c1d" opacity=".76"/>
+  <ellipse cx="450" cy="833" rx="255" ry="52" fill="#000" opacity=".62" filter="url(#shadow)"/>
+  <ellipse cx="450" cy="831" rx="196" ry="15" fill="#d7bb7b" opacity=".28"/>
+  <g transform="translate(0 4)">
+    <path d="M353 203h194v116H353z" fill="url(#cap)" stroke="#4a4c48" stroke-width="3"/>
+    <path d="M374 204v115M528 204v115" stroke="#69706c" stroke-opacity=".4" stroke-width="4"/>
+    <path d="M330 312h240v66H330z" fill="#080b0c" stroke="#292e2d" stroke-width="3"/>
+    <path d="M303 358q-6-14 15-17h264q21 3 15 17l27 58v299q0 63-65 72H341q-65-9-65-72V416z" fill="url(#glass)" stroke="#56605e" stroke-width="5"/>
+    <path d="M304 448q146 13 292 0v196q-146 14-292 0z" fill="url(#tropical)" stroke="#b6985d" stroke-width="3"/>
+    <path d="M301 452q149 18 298 0M301 639q149 17 298 0" fill="none" stroke="#e0c57d" stroke-width="4" opacity=".85"/>
+    <path d="M285 416q0-23 24-30h14v350h-14q-24-7-24-30z" fill="#edf1ed" opacity=".08"/>
+    <rect x="356" y="510" width="188" height="76" rx="2" fill="#0b1011" fill-opacity=".9" stroke="#d8b966" stroke-width="1.5"/>
+    <text x="450" y="537" text-anchor="middle" fill="#e8d6a2" font-family="Georgia,serif" font-size="15" letter-spacing="5">ODYSSEY</text>
+    <text x="450" y="565" text-anchor="middle" fill="#f3eee0" font-family="Georgia,serif" font-size="17" letter-spacing="2">BA HA MAS</text>
+    <text x="450" y="609" text-anchor="middle" fill="#101516" font-family="Arial,sans-serif" font-size="10" letter-spacing="3">TROPICAL COLLECTION</text>
+    <path d="M363 734h174" stroke="url(#gold)" stroke-width="2" opacity=".7"/>
+  </g>
+  <text x="58" y="74" fill="#d8c79d" font-family="Arial,sans-serif" font-size="13" letter-spacing="5">BOMBU.SHOP · PERFUMERÍA</text>
+  <path d="M58 94h72" stroke="#c8a764" stroke-width="1"/>
+  <text x="842" y="932" text-anchor="end" fill="#e3d4b5" opacity=".74" font-family="Georgia,serif" font-size="14" letter-spacing="3">ARMAF · EAU DE PARFUM</text>
+</svg>
