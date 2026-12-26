@@ -100,6 +100,7 @@
 .hero-carousel .orbit-two{width:370px;height:370px;border-color:color-mix(in srgb,var(--scene-accent),transparent 85%)}
 .hero-carousel .hero-art{width:min(405px,74%);height:500px;transform:none;animation:product-float 7s ease-in-out infinite}
 .hero-carousel .hero-art .artwork{box-shadow:0 34px 75px #0004}
+.hero-bottle-cutout{display:block;width:auto;height:94%;max-width:90%;object-fit:contain;filter:drop-shadow(0 25px 38px rgba(0,0,0,.56))}
 .hero-carousel .hero-side-note{right:-2%;top:16%;color:#e5deca;opacity:.68;font-size:7px;letter-spacing:1.7px}
 .hero-carousel .hero-bottom{left:max(calc((100% - 1120px)/2),8%);right:max(calc((100% - 1120px)/2),8%);padding:17px 0;border-color:#ffffff2b;color:#c6c5bd;z-index:2}
 .carousel-controls{display:flex;align-items:center;gap:11px}

@@ -65,7 +65,11 @@ export default function FeaturedCarousel({ onSelect }: { onSelect: (perfume: Per
     </div>
     <div className="hero-art-wrap">
       <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
-      <div className="hero-art" key={`art-${active.id}`}><PerfumeArtwork perfume={active} large /></div>
+      <div className="hero-art" key={`art-${active.id}`}>
+        {active.id === 9
+          ? <img className="hero-bottle-cutout" src="/products/odyssey-bahamas-bottle.png" alt="Frasco de Odyssey BA HA MAS de Armaf" />
+          : <PerfumeArtwork perfume={active} large />}
+      </div>
       <span className="hero-side-note">{active.name.toLocaleUpperCase('es')}<br />{active.brand.toLocaleUpperCase('es')}</span>
     </div>
     <div className="hero-bottom carousel-footer">
