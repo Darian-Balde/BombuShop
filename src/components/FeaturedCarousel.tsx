@@ -16,15 +16,23 @@ export default function FeaturedCarousel({ onSelect }: { onSelect: (perfume: Per
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const active = carouselProducts[index]
   const theme = themes[active.id]
   const style = { '--scene-base': theme.base, '--scene-glow': theme.glow, '--scene-accent': theme.accent } as CSSProperties
 
   useEffect(() => {
-    if (paused || hovered || focused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const updatePreference = (event: MediaQueryListEvent) => setReducedMotion(event.matches)
+    preference.addEventListener('change', updatePreference)
+    return () => preference.removeEventListener('change', updatePreference)
+  }, [])
+
+  useEffect(() => {
+    if (paused || hovered || focused || reducedMotion) return
     const timer = window.setInterval(() => setIndex((current) => (current + 1) % carouselProducts.length), 7200)
     return () => window.clearInterval(timer)
-  }, [focused, hovered, index, paused])
+  }, [focused, hovered, index, paused, reducedMotion])
 
   const previous = () => setIndex((current) => (current - 1 + carouselProducts.length) % carouselProducts.length)
   const next = () => setIndex((current) => (current + 1) % carouselProducts.length)
@@ -41,6 +49,11 @@ export default function FeaturedCarousel({ onSelect }: { onSelect: (perfume: Per
     onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false) }}
     onKeyDown={(event) => { if (event.key === 'ArrowLeft') previous(); if (event.key === 'ArrowRight') next() }}
   >
+    {active.id === 9 && <div className="carousel-video-layer" aria-hidden="true">
+      <video autoPlay={!reducedMotion} loop muted playsInline preload="metadata">
+        <source src="/videos/odyssey-bahamas.mp4" type="video/mp4" />
+      </video>
+    </div>}
     <div className="carousel-atmosphere" aria-hidden="true"><i /><i /><i /><b /></div>
     <div className="hero-copy" key={`copy-${active.id}`}>
       <p className="hero-brand">{active.brand} <span>·</span> PERFUME DESTACADO</p>
