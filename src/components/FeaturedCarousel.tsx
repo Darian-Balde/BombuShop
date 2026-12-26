@@ -6,9 +6,9 @@ import PerfumeArtwork from './PerfumeArtwork'
 const carouselProducts = [perfumes.find((perfume) => perfume.id === 9)!, perfumes.find((perfume) => perfume.id === 10)!, perfumes.find((perfume) => perfume.id === 11)!]
 
 const themes: Record<number, { base: string; glow: string; accent: string }> = {
-  9: { base: '#101b1c', glow: '#527b77', accent: '#cbb878' },
-  10: { base: '#0c1725', glow: '#486888', accent: '#bfd1df' },
-  11: { base: '#24151d', glow: '#9b4867', accent: '#f0bbba' },
+  9: { base: '#090907', glow: '#786037', accent: '#d3b66d' },
+  10: { base: '#090a0b', glow: '#696044', accent: '#d3b66d' },
+  11: { base: '#0d0a08', glow: '#80643a', accent: '#d3b66d' },
 }
 
 export default function FeaturedCarousel({ onSelect }: { onSelect: (perfume: Perfume) => void }) {
@@ -17,6 +17,7 @@ export default function FeaturedCarousel({ onSelect }: { onSelect: (perfume: Per
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next')
   const active = carouselProducts[index]
   const theme = themes[active.id]
   const style = { '--scene-base': theme.base, '--scene-glow': theme.glow, '--scene-accent': theme.accent } as CSSProperties
@@ -30,12 +31,20 @@ export default function FeaturedCarousel({ onSelect }: { onSelect: (perfume: Per
 
   useEffect(() => {
     if (paused || hovered || focused || reducedMotion) return
-    const timer = window.setInterval(() => setIndex((current) => (current + 1) % carouselProducts.length), 7200)
+    const timer = window.setInterval(() => {
+      setSlideDirection('next')
+      setIndex((current) => (current + 1) % carouselProducts.length)
+    }, 7200)
     return () => window.clearInterval(timer)
   }, [focused, hovered, index, paused, reducedMotion])
 
-  const previous = () => setIndex((current) => (current - 1 + carouselProducts.length) % carouselProducts.length)
-  const next = () => setIndex((current) => (current + 1) % carouselProducts.length)
+  const goTo = (nextIndex: number, direction: 'next' | 'prev') => {
+    if (nextIndex === index) return
+    setSlideDirection(direction)
+    setIndex(nextIndex)
+  }
+  const previous = () => goTo((index - 1 + carouselProducts.length) % carouselProducts.length, 'prev')
+  const next = () => goTo((index + 1) % carouselProducts.length, 'next')
 
   return <section
     id="inicio"
@@ -55,7 +64,7 @@ export default function FeaturedCarousel({ onSelect }: { onSelect: (perfume: Per
       </video>
     </div>}
     <div className="carousel-atmosphere" aria-hidden="true"><i /><i /><i /><b /></div>
-    <div className="hero-copy" key={`copy-${active.id}`}>
+    <div className={`hero-copy slide-${slideDirection}`} key={`copy-${active.id}`}>
       <p className="hero-brand">{active.brand} <span>·</span> PERFUME DESTACADO</p>
       <h1>{active.name}</h1>
       <p className="hero-meta">{active.tone} <span>·</span> {active.volume} ml</p>
@@ -65,10 +74,12 @@ export default function FeaturedCarousel({ onSelect }: { onSelect: (perfume: Per
     </div>
     <div className="hero-art-wrap">
       <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
-      <div className="hero-art" key={`art-${active.id}`}>
-        {active.id === 9
-          ? <img className="hero-bottle-cutout" src="/products/odyssey-bahamas-bottle.png" alt="Frasco de Odyssey BA HA MAS de Armaf" />
-          : <PerfumeArtwork perfume={active} large />}
+      <div className="hero-art">
+        <div className={`hero-product-slide slide-${slideDirection}`} key={`art-${active.id}`}>
+          {active.id === 9
+            ? <img className="hero-bottle-cutout" src="/products/odyssey-bahamas-bottle.png" alt="Frasco de Odyssey BA HA MAS de Armaf" />
+            : <PerfumeArtwork perfume={active} large />}
+        </div>
       </div>
       <span className="hero-side-note">{active.name.toLocaleUpperCase('es')}<br />{active.brand.toLocaleUpperCase('es')}</span>
     </div>
@@ -76,7 +87,7 @@ export default function FeaturedCarousel({ onSelect }: { onSelect: (perfume: Per
       <span>FRAGANCIAS QUE DEJAN HUELLA</span>
       <div className="carousel-controls">
         <span className="carousel-count">0{index + 1}<i />0{carouselProducts.length}</span>
-        <div className="carousel-dots" aria-label="Elegir perfume destacado">{carouselProducts.map((perfume, itemIndex) => <button key={perfume.id} className={itemIndex === index ? 'active' : ''} aria-label={`Mostrar ${perfume.name}`} aria-current={itemIndex === index ? 'true' : undefined} onClick={() => setIndex(itemIndex)} />)}</div>
+        <div className="carousel-dots" aria-label="Elegir perfume destacado">{carouselProducts.map((perfume, itemIndex) => <button key={perfume.id} className={itemIndex === index ? 'active' : ''} aria-label={`Mostrar ${perfume.name}`} aria-current={itemIndex === index ? 'true' : undefined} onClick={() => goTo(itemIndex, itemIndex > index ? 'next' : 'prev')} />)}</div>
         <button className="carousel-arrow" aria-label="Perfume anterior" onClick={previous}><ChevronLeft size={17} /></button>
         <button className="carousel-arrow" aria-label="Siguiente perfume" onClick={next}><ChevronRight size={17} /></button>
         <button className="carousel-pause" aria-label={paused ? 'Reanudar carrusel' : 'Pausar carrusel'} onClick={() => setPaused((current) => !current)}>{paused ? <Play size={13} /> : <Pause size={13} />}</button>
