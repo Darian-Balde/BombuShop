@@ -101,6 +101,9 @@
 .hero-carousel .hero-art{width:min(405px,74%);height:500px;transform:none;animation:product-float 7s ease-in-out infinite}
 .hero-carousel .hero-art .artwork{box-shadow:0 34px 75px #0004}
 .hero-bottle-cutout{display:block;width:auto;height:94%;max-width:90%;object-fit:contain;filter:drop-shadow(0 25px 38px rgba(0,0,0,.56))}
+.whatsapp-cta{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:11px;background:#18754d;color:#fff;border:1px solid #18754d;padding:12px 18px;font-size:14px;font-weight:600;letter-spacing:.01em;transition:background .2s,border-color .2s,transform .2s}
+.whatsapp-cta:hover{background:#125d3d;border-color:#125d3d;transform:translateY(-1px)}
+
 .hero-carousel .hero-side-note{right:-2%;top:16%;color:#e5deca;opacity:.68;font-size:7px;letter-spacing:1.7px}
 .hero-carousel .hero-bottom{left:max(calc((100% - 1120px)/2),8%);right:max(calc((100% - 1120px)/2),8%);padding:17px 0;border-color:#ffffff2b;color:#c6c5bd;z-index:2}
 .carousel-controls{display:flex;align-items:center;gap:11px}
@@ -118,3 +121,66 @@
 @media(max-width:480px){.hero-carousel{padding:42px 21px 74px}.hero-carousel h1{font-size:clamp(43px,10.6vw,54px)}.hero-actions{gap:20px}.hero-carousel .hero-art-wrap{height:305px}.hero-carousel .hero-art{height:285px;width:220px}.hero-carousel .hero-orbit{width:255px;height:255px}.hero-carousel .orbit-two{width:210px;height:210px}.hero-carousel .hero-bottom{left:21px;right:21px}.carousel-footer>span{max-width:76px;line-height:1.4}.carousel-count{display:none}}
 @media(prefers-reduced-motion:reduce){.carousel-atmosphere i,.carousel-atmosphere b{animation:none!important}.hero-carousel .hero-art{animation:none!important}.hero-carousel{transition:none!important}}
 .site-header{position:sticky;top:0;z-index:5;background:var(--paper)}
+@media(max-width:700px){
+  .site-header{height:68px}
+  .wordmark-premium{font-size:16px}
+  .header-link{font-size:14px}
+  .hero-brand{font-size:11px;letter-spacing:1.8px}
+  .hero-meta{font-size:13px}
+  .hero-description{font-size:15px;line-height:1.7}
+  .hero-price-row strong{font-size:20px}
+  .hero-price-row span{font-size:12px}
+  .hero-carousel .hero-cta,.hero-secondary{font-size:14px}
+  .carousel-footer>span{font-size:9px;letter-spacing:1.1px}
+  .carousel-arrow,.carousel-pause{width:36px;height:36px}
+  .collection{padding:62px 6% 78px}
+  .section-overline{font-size:11px;letter-spacing:1.5px}
+  .section-head h2{font-size:clamp(35px,9vw,42px)}
+  .section-intro{font-size:14px;line-height:1.65}
+  .demo-note{font-size:10px;line-height:1.6;letter-spacing:1px;margin:-5px 0 23px}
+  .catalog-controls{gap:12px;align-items:center}
+  .search-box{width:min(58%,360px)}
+  .search-box input{font-size:16px}
+  .availability-select{font-size:12px;gap:6px}
+  .availability-select select{font-size:14px}
+  .tone-caption{font-size:12px}
+  .tone-filter{font-size:13px;padding:9px 13px}
+  .result-line{font-size:10px;letter-spacing:1px}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:27px 14px}
+  .product-copy{padding-top:12px}
+  .product-brand{font-size:12px}
+  .product-heading h3{font-size:19px}
+  .product-volume{font-size:12px}
+  .product-bottom{margin-top:12px;padding-top:9px}
+  .tone-label{font-size:12px}
+  .product-bottom strong{font-size:14px}
+  .status{font-size:11px}
+  .empty-state{font-size:15px}
+  .empty-state button{font-size:14px}
+  .closing-band>div:nth-child(2)>p{font-size:10px;letter-spacing:1.2px}
+  .closing-band h2{font-size:24px}
+  .closing-band>a{font-size:14px}
+  .site-footer>span{font-size:9px;letter-spacing:.8px}
+  .footer-wordmark{font-size:15px}
+  .detail-modal{grid-template-columns:1fr;max-height:88vh;max-width:430px}
+  .detail-art,.detail-art .product-photo{height:275px;min-height:275px}
+  .detail-art .artwork .perfume-svg{max-height:225px}
+  .detail-copy{padding:24px 22px 26px;overflow:visible}
+  .detail-copy .section-overline{font-size:11px}
+  .detail-copy .product-brand{font-size:13px}
+  .detail-copy h2{font-size:34px;line-height:1.08;margin-bottom:12px}
+  .audience-label{font-size:11px;letter-spacing:1px}
+  .detail-description{font-size:15px;line-height:1.65;margin-bottom:18px}
+  .accords-head{font-size:9px;line-height:1.4;letter-spacing:.8px}
+  .accords-panel ul{gap:10px}
+  .accords-panel li{grid-template-columns:88px minmax(0,1fr);gap:12px;font-size:13px}
+  .accord-track{height:8px}
+  .accords-note{font-size:10px;line-height:1.5}
+  .detail-notes>span{font-size:11px}
+  .detail-notes p{font-size:15px;line-height:1.55}
+  .detail-price strong{font-size:20px}
+  .detail-price .status{font-size:12px}
+  .whatsapp-cta{min-height:54px;font-size:15px}
+  .detail-done{min-height:46px;font-size:14px}
+  .modal-close{width:40px;height:40px}
+}
