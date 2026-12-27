@@ -73,7 +73,7 @@
 .hero-carousel{position:relative;isolation:isolate;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:center;min-height:690px;padding-top:82px;padding-bottom:92px;overflow:hidden;background:radial-gradient(ellipse at 76% 43%,color-mix(in srgb,var(--scene-glow),transparent 18%) 0%,transparent 43%),linear-gradient(112deg,var(--scene-base) 0%,color-mix(in srgb,var(--scene-base),#1b2020 23%) 100%);transition:background 1s ease}
 .hero-carousel:after{display:none}
 .carousel-video-layer{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:#0b191c}
-.carousel-video-layer video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82;filter:saturate(.88)}
+.carousel-video-layer video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;filter:saturate(1.02)}
 .carousel-video-layer:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,16,19,.9) 0%,rgba(7,16,19,.7) 42%,rgba(7,16,19,.33) 100%),linear-gradient(0deg,rgba(7,16,19,.52) 0%,transparent 54%)}
 .carousel-atmosphere{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .carousel-atmosphere i{position:absolute;display:block;border-radius:50%;background:var(--scene-glow);opacity:.12;filter:blur(2px);animation:ambient-drift 13s ease-in-out infinite alternate}
@@ -198,7 +198,7 @@ body{background:var(--paper);color:var(--ink)}
 .hero-carousel .hero-cta{border-bottom-color:var(--gold)}
 .hero-secondary{border-bottom-color:#d1b36b66}
 .carousel-video-layer{background:#090907}
-.carousel-video-layer:after{background:linear-gradient(90deg,rgba(8,8,7,.9) 0%,rgba(8,8,7,.72) 42%,rgba(8,8,7,.4) 100%),linear-gradient(0deg,rgba(8,8,7,.58) 0%,transparent 56%)}
+.carousel-video-layer:after{background:linear-gradient(90deg,rgba(8,8,7,.55) 0%,rgba(8,8,7,.3) 42%,rgba(8,8,7,.08) 100%),linear-gradient(0deg,rgba(8,8,7,.3) 0%,transparent 56%)}
 .carousel-atmosphere b{border-color:#d1b36b2c;box-shadow:0 0 120px #d1b36b16}
 .carousel-arrow,.carousel-pause{border-color:#d1b36b55;color:var(--gold-bright);background:#0b0b09aa}
 .carousel-arrow:hover,.carousel-pause:hover{border-color:var(--gold-bright);background:#d1b36b20}
@@ -255,6 +255,48 @@ body{background:var(--paper);color:var(--ink)}
 .detail-price{border-color:var(--line)}
 .detail-price strong{color:#f3eee2}
 .detail-done{border-color:var(--gold);color:var(--gold-bright)}
+
+/* Mantiene las acciones del detalle separadas y en el flujo del panel. */
+.detail-copy{display:flex;flex-direction:column;min-height:0}
+.whatsapp-cta{flex:0 0 auto;margin-top:18px}
+.detail-done{flex:0 0 auto;align-self:flex-start;margin:16px 0 0}
+
+/* Refuerza la lectura en pantallas de escritorio sin cambiar la escala móvil. */
+@media(min-width:701px){
+  .main-nav,.header-link{font-size:14px}
+  .hero-brand{font-size:12px;letter-spacing:2px}
+  .hero-meta{font-size:14px}
+  .hero-description{font-size:16px;line-height:1.75;max-width:440px}
+  .hero-price-row strong{font-size:20px}
+  .hero-price-row span{font-size:12px}
+  .hero-carousel .hero-cta,.hero-secondary{font-size:14px}
+  .carousel-footer>span{font-size:10px}
+  .section-overline{font-size:11px}
+  .section-intro{font-size:15px}
+  .demo-note{font-size:11px}
+  .search-box input{font-size:15px}
+  .availability-select,.availability-select select{font-size:13px}
+  .tone-caption,.tone-filter{font-size:12px}
+  .result-line{font-size:10px}
+  .product-brand{font-size:11px}
+  .product-heading h3{font-size:20px}
+  .product-volume,.tone-label{font-size:12px}
+  .product-bottom strong{font-size:14px}
+  .status{font-size:11px}
+  .site-footer>span{font-size:10px}
+  .detail-copy .section-overline{font-size:11px}
+  .detail-copy .product-brand{font-size:13px}
+  .detail-copy h2{font-size:42px}
+  .detail-description{font-size:15px;line-height:1.7}
+  .accords-head{font-size:9px}
+  .accords-panel li{font-size:12px}
+  .accords-note{font-size:10px}
+  .detail-notes>span{font-size:10px}
+  .detail-notes p{font-size:15px}
+  .detail-price strong{font-size:20px}
+  .whatsapp-cta{font-size:15px}
+  .detail-done{font-size:14px}
+}
 
 @keyframes carousel-slide-next{from{opacity:0;transform:translate3d(42px,0,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
 @keyframes carousel-slide-prev{from{opacity:0;transform:translate3d(-42px,0,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
