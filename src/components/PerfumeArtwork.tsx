@@ -2,6 +2,13 @@ import type { CSSProperties } from 'react'
 import type { Perfume } from '../data/perfumes'
 
 export default function PerfumeArtwork({ perfume, large = false }: { perfume: Perfume; large?: boolean }) {
+  if (perfume.imagePath) {
+    return <div className={`artwork product-photo ${large ? 'artwork-large' : ''}`} role="img" aria-label={`Imagen conceptual profesional de ${perfume.name}`}>
+      <img src={perfume.imagePath} alt="" />
+      <span className="artwork-number">{perfume.brand.toLocaleUpperCase('es')} · {perfume.tone.toLocaleUpperCase('es')}</span>
+      {!large && <span className="artwork-caption">EAU DE PARFUM</span>}
+    </div>
+  }
   const round = perfume.bottle === 'round'
   const tall = perfume.bottle === 'tall'
   const width = round ? 126 : tall ? 116 : 144
