@@ -73,7 +73,7 @@
 .hero-carousel{position:relative;isolation:isolate;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:center;min-height:690px;padding-top:82px;padding-bottom:92px;overflow:hidden;background:radial-gradient(ellipse at 76% 43%,color-mix(in srgb,var(--scene-glow),transparent 18%) 0%,transparent 43%),linear-gradient(112deg,var(--scene-base) 0%,color-mix(in srgb,var(--scene-base),#1b2020 23%) 100%);transition:background 1s ease}
 .hero-carousel:after{display:none}
 .carousel-video-layer{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:#0b191c}
-.carousel-video-layer video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;filter:saturate(1.02)}
+.carousel-video-layer video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82;filter:saturate(.88)}
 .carousel-video-layer:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,16,19,.9) 0%,rgba(7,16,19,.7) 42%,rgba(7,16,19,.33) 100%),linear-gradient(0deg,rgba(7,16,19,.52) 0%,transparent 54%)}
 .carousel-atmosphere{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .carousel-atmosphere i{position:absolute;display:block;border-radius:50%;background:var(--scene-glow);opacity:.12;filter:blur(2px);animation:ambient-drift 13s ease-in-out infinite alternate}
