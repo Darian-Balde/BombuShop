@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { perfumes, type Perfume } from '../data/perfumes'
 import PerfumeArtwork from './PerfumeArtwork'
+import type { Promotion } from './AdminPanel'
 
 const carouselProducts = [perfumes.find((perfume) => perfume.id === 9)!, perfumes.find((perfume) => perfume.id === 10)!, perfumes.find((perfume) => perfume.id === 11)!]
 
@@ -11,7 +12,7 @@ const themes: Record<number, { base: string; glow: string; accent: string }> = {
   11: { base: '#0d0a08', glow: '#80643a', accent: '#d3b66d' },
 }
 
-export default function FeaturedCarousel({ onSelect }: { onSelect: (perfume: Perfume) => void }) {
+export default function FeaturedCarousel({ onSelect, promotion }: { onSelect: (perfume: Perfume) => void; promotion: Promotion | null }) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
@@ -69,7 +70,7 @@ export default function FeaturedCarousel({ onSelect }: { onSelect: (perfume: Per
       <h1>{active.name}</h1>
       <p className="hero-meta">{active.tone} <span>·</span> {active.volume} ml</p>
       <p className="hero-description">{active.description}</p>
-      <div className="hero-price-row"><strong>{active.price.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</strong><span>Precio de muestra</span></div>
+      <div className="hero-price-row"><strong className={promotion?.productIds.includes(active.id) ? 'hero-sale-price' : ''}>{(promotion?.productIds.includes(active.id) ? Math.round(active.price * (1 - promotion.discount / 100)) : active.price).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</strong>{promotion?.productIds.includes(active.id) ? <s>{active.price.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</s> : <span>Precio de muestra</span>}</div>
       <div className="hero-actions"><button className="hero-cta" onClick={() => onSelect(active)}>Conocer fragancia <ArrowRight size={16} /></button><a className="hero-secondary" href="#catalogo">Explorar catálogo</a></div>
     </div>
     <div className="hero-art-wrap">
