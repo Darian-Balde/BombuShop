@@ -56,3 +56,36 @@ export function formatAuthError(error: unknown): string {
   }
   return 'No se pudo completar la autenticación. Intentá nuevamente.'
 }
+
+export function formatSupabaseWriteError(error: unknown, fallback = 'No se pudo guardar los cambios en Supabase.'): string {
+  if (!supabaseConfigured) return missingSupabaseConfigMessage
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return 'Sin conexión a internet. Verificá tu red e intentá nuevamente.'
+  }
+
+  const record = typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : null
+  const message = error instanceof Error ? error.message : record && 'message' in record ? String(record.message) : ''
+  const code = record && 'code' in record ? String(record.code) : ''
+  const status = record && 'statusCode' in record ? String(record.statusCode) : record && 'status' in record ? String(record.status) : ''
+  const normalized = `${code} ${status} ${message}`.toLowerCase()
+
+  if (code === '42501' || status === '401' || status === '403' || normalized.includes('row-level security') || normalized.includes('permission denied') || normalized.includes('unauthorized') || normalized.includes('jwt')) {
+    return 'Tu sesión no tiene permisos para realizar esta acción o expiró. Volvé a iniciar sesión.'
+  }
+  if (code === '23505' || normalized.includes('duplicate key')) {
+    if (normalized.includes('featured_position')) {
+      return 'Esa posición destacada ya está asignada a otro perfume.'
+    }
+    if (normalized.includes('promotions_one_active')) {
+      return 'Ya existe otra promoción activa. Desactivala antes de activar esta.'
+    }
+    return 'Ya existe un registro con ese valor único.'
+  }
+  if (code === '23514' || normalized.includes('check constraint')) {
+    return 'Alguno de los valores ingresados no cumple con las reglas permitidas (precio, volumen, descuento o mínimo).'
+  }
+  if (normalized.includes('failed to fetch') || normalized.includes('networkerror') || normalized.includes('load failed')) {
+    return 'No se pudo conectar con Supabase. Verificá tu conexión e intentá nuevamente.'
+  }
+  return message ? `${fallback} (${message})` : fallback
+}

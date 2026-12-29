@@ -39,24 +39,39 @@ export function perfumeFromRow(row: PerfumeRow): Perfume {
     tone: row.tone, state: row.state, price, notes: row.notes,
     description: row.description, color: row.color, accent: row.accent,
     bottle: row.bottle, imagePath: row.image_path ?? undefined,
-    audience: row.audience ?? undefined, accords: row.accords, sourceUrl: row.source_url ?? undefined,
+    audience: row.audience ?? undefined, accords: row.accords ?? [],
+    featuredPosition: row.featured_position ?? null,
+    sourceUrl: row.source_url ?? undefined,
   }
 }
 
-export function perfumeToRow(perfume: Perfume, featuredPosition: number | null = null): Omit<PerfumeRow, 'id'> {
+export function perfumeToRow(
+  perfume: Perfume,
+  featuredPosition: number | null = perfume.featuredPosition ?? null,
+): Omit<PerfumeRow, 'id'> {
   return {
-    name: perfume.name, brand: perfume.brand, volume: perfume.volume,
-    tone: perfume.tone, state: perfume.state, price: perfume.price,
-    notes: perfume.notes, description: perfume.description, color: perfume.color,
-    accent: perfume.accent, bottle: perfume.bottle, image_path: perfume.imagePath || null,
-    audience: perfume.audience || null, accords: perfume.accords ?? [],
-    featured_position: featuredPosition, source_url: perfume.sourceUrl || null,
+    name: perfume.name.trim(),
+    brand: perfume.brand.trim(),
+    volume: perfume.volume,
+    tone: perfume.tone.trim() || 'Floral',
+    state: perfume.state,
+    price: perfume.price,
+    notes: perfume.notes.trim(),
+    description: perfume.description.trim(),
+    color: perfume.color,
+    accent: perfume.accent,
+    bottle: perfume.bottle,
+    image_path: perfume.imagePath?.trim() || null,
+    audience: perfume.audience?.trim() || null,
+    accords: perfume.accords ?? [],
+    featured_position: featuredPosition && featuredPosition > 0 ? featuredPosition : null,
+    source_url: perfume.sourceUrl?.trim() || null,
   }
 }
 
 export function promotionFromRows(row: PromotionRow, products: PromotionPerfumeRow[]) {
   return {
-    active: row.active, discount: row.discount, minimum: row.minimum, message: row.message,
+    id: row.id, active: row.active, discount: row.discount, minimum: row.minimum, message: row.message,
     productIds: products.filter((item) => item.promotion_id === row.id).map((item) => item.perfume_id),
   }
 }

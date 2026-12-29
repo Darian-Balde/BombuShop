@@ -1,4 +1,12 @@
 export type PerfumeState = 'Disponible' | 'Sin stock' | 'En camino' | 'Próximamente'
+export type Promotion = {
+  id?: number
+  active: boolean
+  discount: number
+  minimum: number
+  message: string
+  productIds: number[]
+}
 export type Perfume = {
   id: number
   name: string
@@ -15,6 +23,7 @@ export type Perfume = {
   imagePath?: string
   audience?: string
   sourceUrl?: string
+  featuredPosition?: number | null
   accords?: { name: string; intensity: number; color: string }[]
 }
 
