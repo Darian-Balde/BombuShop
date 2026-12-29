@@ -319,3 +319,30 @@ body{background:var(--paper);color:var(--ink)}
 @media(min-width:701px){.admin-sidebar{position:fixed;inset:0 auto 0 0;width:238px;height:100vh;z-index:10}.admin-main{grid-column:2}}
 @media(min-width:701px) and (max-width:1000px){.admin-sidebar{width:205px}}
 @media(max-width:700px){.admin-main{grid-column:auto}}
+.product-photo:has(img[src^="/catalogo/"]) img{object-fit:contain;padding:12px}
+
+/* Mantener la card y dar más aire a la imagen del producto. */
+.product-card .product-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12% 14%}
+
+/* Ajustes para Supabase Auth y modo lectura remoto en /admin. */
+.admin-login-card input:focus-visible{border-color:#9e8344;box-shadow:0 0 0 2px #d1b36b45}
+.admin-primary:focus-visible,.admin-back-link:focus-visible,.admin-logout:focus-visible,.admin-mobile-logout:focus-visible,.admin-remote-signout-link:focus-visible,.admin-icon-button:focus-visible{outline:2px solid #bb9b4f;outline-offset:2px}
+.admin-primary:disabled,.admin-icon-button:disabled,.admin-status-select:disabled,.admin-publish-toggle:disabled,.admin-logout:disabled,.admin-mobile-logout:disabled{opacity:.52;cursor:not-allowed}
+.admin-select-row.is-disabled{cursor:not-allowed;opacity:.72}
+.admin-demo-state.is-remote i{background:#8b7b4c}
+.admin-remote-banner{padding:11px 48px;background:#f0ece0;border-bottom:1px solid #e3decb;color:#524f42;font-size:11px;line-height:1.45}
+.admin-remote-error{padding:10px 48px;background:#f9ece9;border-bottom:1px solid #e5c4bc;color:#8e3d31;font-size:11px}
+.admin-remote-signout-link{margin-top:14px;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#6e6d62;font-size:11px;cursor:pointer;padding:4px 0}
+.admin-remote-signout-link:hover{color:#24241f}
+.admin-mobile-logout{display:none;align-items:center;gap:5px;border:0;background:none;color:#58594e;font-size:10px;cursor:pointer}
+@media(max-width:1000px){.admin-remote-banner,.admin-remote-error{padding:11px 27px}}
+@media(max-width:700px){.admin-remote-banner,.admin-remote-error{padding:10px 17px;font-size:10px}.admin-mobile-logout{display:inline-flex}}
+@media(max-width:400px){.admin-mobile-logout{font-size:9px}}
+.product-card .product-art-button:hover .product-photo img{transform:scale(1.02)}
+.product-card .perfume-svg{width:62%;height:68%}
+.product-card .product-art-button>.status{left:auto;right:13px}
+.availability-select select,.availability-select select option{color:#24211b;background-color:#f7f3e9}
+.availability-select select{border-radius:5px;padding:5px 8px}
+.accord-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.accord-chips span{border:1px solid;border-radius:16px;padding:5px 10px;font-size:11px;color:var(--gold-bright,#d1b36b)}
+.fragrance-source{display:inline-block;font-size:11px;color:#b8a77e;text-decoration:underline;margin:8px 0}

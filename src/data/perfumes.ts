@@ -14,6 +14,7 @@ export type Perfume = {
   bottle: 'round' | 'square' | 'tall'
   imagePath?: string
   audience?: string
+  sourceUrl?: string
   accords?: { name: string; intensity: number; color: string }[]
 }
 
