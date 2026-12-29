@@ -4,23 +4,28 @@ import { perfumes, type Perfume } from '../data/perfumes'
 import PerfumeArtwork from './PerfumeArtwork'
 import type { Promotion } from './AdminPanel'
 
-const carouselProducts = [perfumes.find((perfume) => perfume.id === 9)!, perfumes.find((perfume) => perfume.id === 10)!, perfumes.find((perfume) => perfume.id === 11)!]
-
 const themes: Record<number, { base: string; glow: string; accent: string }> = {
   9: { base: '#090907', glow: '#786037', accent: '#d3b66d' },
   10: { base: '#090a0b', glow: '#696044', accent: '#d3b66d' },
   11: { base: '#0d0a08', glow: '#80643a', accent: '#d3b66d' },
 }
 
-export default function FeaturedCarousel({ onSelect, promotion }: { onSelect: (perfume: Perfume) => void; promotion: Promotion | null }) {
+// Destacado editorial conservado del prototipo, fuera del inventario comercial.
+const odysseyEditorial: Perfume = { ...perfumes.find((item) => item.id === 9)!, id: -1 }
+
+export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onSelect: (perfume: Perfume) => void; promotion: Promotion | null; catalog: Perfume[] }) {
+  const odyssey = catalog.find((item) => /odyssey\s*ba\s*ha\s*mas/i.test(item.name))
+  const carouselProducts = [odyssey ?? odysseyEditorial, ...catalog.filter((item) => item !== odyssey).slice(0, 2)]
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next')
-  const active = carouselProducts[index]
-  const theme = themes[active.id]
+  const active = carouselProducts[index % carouselProducts.length]
+  const originalHero = active === odysseyEditorial || active === odyssey
+  const editorialOnly = active === odysseyEditorial
+  const theme = originalHero ? themes[9] : { base: '#0d0a08', glow: active.color, accent: '#d3b66d' }
   const style = { '--scene-base': theme.base, '--scene-glow': theme.glow, '--scene-accent': theme.accent } as CSSProperties
 
   useEffect(() => {
@@ -49,7 +54,7 @@ export default function FeaturedCarousel({ onSelect, promotion }: { onSelect: (p
 
   return <section
     id="inicio"
-    className={`hero hero-carousel slide-${active.id}`}
+    className={`hero hero-carousel ${originalHero ? 'slide-9' : 'slide-custom'}`}
     style={style}
     aria-label="Perfumes destacados"
     aria-roledescription="carrusel"
@@ -59,25 +64,25 @@ export default function FeaturedCarousel({ onSelect, promotion }: { onSelect: (p
     onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false) }}
     onKeyDown={(event) => { if (event.key === 'ArrowLeft') previous(); if (event.key === 'ArrowRight') next() }}
   >
-    {active.id === 9 && <div className="carousel-video-layer" aria-hidden="true">
+    {originalHero && <div className="carousel-video-layer" aria-hidden="true">
       <video autoPlay={!reducedMotion} loop muted playsInline preload="metadata">
         <source src="/videos/odyssey-bahamas.mp4" type="video/mp4" />
       </video>
     </div>}
     <div className="carousel-atmosphere" aria-hidden="true"><i /><i /><i /><b /></div>
     <div className={`hero-copy slide-${slideDirection}`} key={`copy-${active.id}`}>
-      <p className="hero-brand">{active.brand} <span>·</span> PERFUME DESTACADO</p>
+      <p className="hero-brand">{active.brand} <span>·</span> {editorialOnly ? 'DESTACADO EDITORIAL' : 'PERFUME DESTACADO'}</p>
       <h1>{active.name}</h1>
       <p className="hero-meta">{active.tone} <span>·</span> {active.volume} ml</p>
       <p className="hero-description">{active.description}</p>
-      <div className="hero-price-row"><strong className={promotion?.productIds.includes(active.id) ? 'hero-sale-price' : ''}>{(promotion?.productIds.includes(active.id) ? Math.round(active.price * (1 - promotion.discount / 100)) : active.price).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</strong>{promotion?.productIds.includes(active.id) ? <s>{active.price.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</s> : <span>Precio de muestra</span>}</div>
-      <div className="hero-actions"><button className="hero-cta" onClick={() => onSelect(active)}>Conocer fragancia <ArrowRight size={16} /></button><a className="hero-secondary" href="#catalogo">Explorar catálogo</a></div>
+      {!editorialOnly && <div className="hero-price-row"><strong className={promotion?.productIds.includes(active.id) ? 'hero-sale-price' : ''}>{(promotion?.productIds.includes(active.id) ? Math.round(active.price * (1 - promotion.discount / 100)) : active.price).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</strong>{promotion?.productIds.includes(active.id) && <s>{active.price.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</s>}</div>}
+      <div className="hero-actions">{editorialOnly ? <a className="hero-cta" href="#catalogo">Explorar catálogo <ArrowRight size={16} /></a> : <><button className="hero-cta" onClick={() => onSelect(active)}>Conocer fragancia <ArrowRight size={16} /></button><a className="hero-secondary" href="#catalogo">Explorar catálogo</a></>}</div>
     </div>
     <div className="hero-art-wrap">
       <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
       <div className="hero-art">
         <div className={`hero-product-slide slide-${slideDirection}`} key={`art-${active.id}`}>
-          {active.id === 9
+          {originalHero
             ? <img className="hero-bottle-cutout" src="/products/odyssey-bahamas-bottle.png" alt="Frasco de Odyssey BA HA MAS de Armaf" />
             : <PerfumeArtwork perfume={active} large />}
         </div>
