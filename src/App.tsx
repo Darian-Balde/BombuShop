@@ -335,7 +335,7 @@ function App() {
           <label className="search-box"><Search size={17} strokeWidth={1.7} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar perfume o marca" aria-label="Buscar perfume o marca" /></label>
           <div className="catalog-selects">
             <label className="availability-select"><span>Disponibilidad</span><select value={availability} onChange={(event) => setAvailability(event.target.value as Availability)} aria-label="Filtrar por disponibilidad"><option>Todos</option><option>Disponibles</option><option>Próximos ingresos</option></select></label>
-            <label className="availability-select"><span>Orden</span><select value={sortOrder} onChange={(event) => setSortOrder(event.target.value as SortOrder)} aria-label="Ordenar perfumes"><option value="price-desc">Más caros primero</option><option value="price-asc">Más baratos primero</option></select></label>
+            <label className="availability-select"><span>Ordenar por</span><select value={sortOrder} onChange={(event) => setSortOrder(event.target.value as SortOrder)} aria-label="Ordenar perfumes"><option value="price-desc">Precio: mayor a menor</option><option value="price-asc">Precio: menor a mayor</option></select></label>
           </div>
         </div>
         <div className="tone-row" aria-label="Filtrar por familia olfativa"><span className="tone-caption">Explorar por tono</span>{['Todos', ...new Set(catalog.map((item) => item.tone).filter((item) => item !== 'Todos'))].map((item) => <button key={item} onClick={() => setTone(item)} className={`tone-filter ${tone === item ? 'selected' : ''}`} aria-pressed={tone === item}>{item}</button>)}</div>
