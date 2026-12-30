@@ -11,11 +11,6 @@ import {
 } from '../../data/perfumes'
 
 const STATES: PerfumeState[] = ['Disponible', 'Sin stock', 'En camino', 'Próximamente']
-const BOTTLES: { value: Perfume['bottle']; label: string }[] = [
-  { value: 'round', label: 'Clásico redondeado' },
-  { value: 'square', label: 'Rectangular' },
-  { value: 'tall', label: 'Estilizado alto' },
-]
 
 function toggleOption<T>(values: T[] | undefined, value: T): T[] {
   const current = values ?? []
@@ -411,34 +406,6 @@ export default function PerfumeDrawer({
                     setDraft({ ...draft, featuredPosition: raw ? Math.max(1, Math.round(Number(raw))) : null })
                   }}
                 />
-              </label>
-
-              <label>
-                Frasco ilustrado (si no hay foto)
-                <select
-                  disabled={busy}
-                  value={draft.bottle}
-                  onChange={(event) => setDraft({ ...draft, bottle: event.target.value as Perfume['bottle'] })}
-                >
-                  {BOTTLES.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                Color principal
-                <div className="admin-color-field">
-                  <input
-                    type="color"
-                    disabled={busy}
-                    value={draft.color || '#c8aa73'}
-                    onChange={(event) => setDraft({ ...draft, color: event.target.value })}
-                  />
-                  <span>{draft.color || '#c8aa73'}</span>
-                </div>
               </label>
 
               <label className="admin-edit-full">

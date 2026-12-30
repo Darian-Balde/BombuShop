@@ -1641,31 +1641,6 @@ dialog.admin-confirm-dialog::backdrop {
   min-height: 92px;
 }
 
-.admin-color-field {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 0 12px;
-  border: 1px solid var(--adm-line-strong);
-  background: #fffdf8;
-}
-
-.admin-color-field input[type="color"] {
-  width: 28px;
-  height: 28px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.admin-color-field span {
-  font-size: 13.5px;
-  color: var(--adm-muted);
-}
-
 .admin-accord-editor {
   padding-top: 18px;
   border-top: 1px solid var(--adm-line);

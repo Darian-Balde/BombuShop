@@ -323,6 +323,10 @@ body{background:var(--paper);color:var(--ink)}
 .product-card .product-art-button>.status{left:auto;right:13px}
 .availability-select select,.availability-select select option{color:#24211b;background-color:#f7f3e9}
 .availability-select select{border-radius:5px;padding:5px 8px}
+.catalog-selects{display:flex;align-items:center;gap:18px}
+@media(max-width:560px){
+  .catalog-selects{width:100%;flex-direction:column;align-items:stretch;gap:10px}
+}
 .accord-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 9px;border:1px solid color-mix(in srgb,var(--accord-color,#d1b36b) 62%,transparent);border-radius:999px;background:color-mix(in srgb,var(--accord-color,#d1b36b) 18%,#17150f);color:#f3eee2;font-size:10px;line-height:1.2;white-space:nowrap}
 .accord-chip i{width:5px;height:5px;border-radius:50%;background:var(--accord-color,#d1b36b);flex:none}
 .accord-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}

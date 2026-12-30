@@ -24,6 +24,7 @@ import { loadRemoteCatalog, remoteConfigured, remoteMode } from './data/supabase
 import { formatAuthError, missingSupabaseConfigMessage, supabase } from './lib/supabaseClient'
 
 type Availability = 'Todos' | 'Disponibles' | 'Próximos ingresos'
+type SortOrder = 'price-desc' | 'price-asc'
 const whatsappNumber = '5493885812591'
 const whatsappLink = (perfumeName: string, volume: number) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hola, vi el perfume ${perfumeName} (${volume}ml) en BombuShop y quería consultar por él.`)}`
 
@@ -69,6 +70,7 @@ function App() {
   })
   const [tone, setTone] = useState('Todos')
   const [availability, setAvailability] = useState<Availability>('Todos')
+  const [sortOrder, setSortOrder] = useState<SortOrder>('price-desc')
   const [genderFilter, setGenderFilter] = useState<PerfumeGender | null>(null)
   const [seasonFilter, setSeasonFilter] = useState<PerfumeSeason | null>(null)
   const [momentFilter, setMomentFilter] = useState<PerfumeMoment | null>(null)
@@ -169,7 +171,7 @@ function App() {
     const matchesMoment = !momentFilter || (perfume.moments ?? []).includes(momentFilter)
     const matchesOccasion = !occasionFilter || (perfume.occasions ?? []).includes(occasionFilter)
     return matchesTone && matchesSearch && matchesAvailability && matchesGender && matchesSeason && matchesMoment && matchesOccasion
-  }), [tone, availability, query, genderFilter, seasonFilter, momentFilter, occasionFilter, catalog])
+  }).sort((a, b) => (sortOrder === 'price-desc' ? b.price - a.price : a.price - b.price) || a.name.localeCompare(b.name, 'es')), [tone, availability, query, genderFilter, seasonFilter, momentFilter, occasionFilter, sortOrder, catalog])
 
   const tagFilterGroups: { label: string; options: string[]; active: string | null; onSelect: (value: string) => void }[] = [
     { label: 'Estación del año', options: PERFUME_SEASONS, active: seasonFilter, onSelect: (value) => setSeasonFilter((current) => (current === value ? null : value as PerfumeSeason)) },
@@ -331,7 +333,10 @@ function App() {
         {!remoteMode && <p className="demo-note">VISTA PREVIA LOCAL · CATÁLOGO PENDIENTE DE VALIDACIÓN</p>}
         <div className="catalog-controls">
           <label className="search-box"><Search size={17} strokeWidth={1.7} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar perfume o marca" aria-label="Buscar perfume o marca" /></label>
-          <label className="availability-select"><span>Disponibilidad</span><select value={availability} onChange={(event) => setAvailability(event.target.value as Availability)} aria-label="Filtrar por disponibilidad"><option>Todos</option><option>Disponibles</option><option>Próximos ingresos</option></select></label>
+          <div className="catalog-selects">
+            <label className="availability-select"><span>Disponibilidad</span><select value={availability} onChange={(event) => setAvailability(event.target.value as Availability)} aria-label="Filtrar por disponibilidad"><option>Todos</option><option>Disponibles</option><option>Próximos ingresos</option></select></label>
+            <label className="availability-select"><span>Orden</span><select value={sortOrder} onChange={(event) => setSortOrder(event.target.value as SortOrder)} aria-label="Ordenar perfumes"><option value="price-desc">Más caros primero</option><option value="price-asc">Más baratos primero</option></select></label>
+          </div>
         </div>
         <div className="tone-row" aria-label="Filtrar por familia olfativa"><span className="tone-caption">Explorar por tono</span>{['Todos', ...new Set(catalog.map((item) => item.tone).filter((item) => item !== 'Todos'))].map((item) => <button key={item} onClick={() => setTone(item)} className={`tone-filter ${tone === item ? 'selected' : ''}`} aria-pressed={tone === item}>{item}</button>)}</div>
         <div className="tag-filter-panel" aria-label="Filtrar por etiquetas">
