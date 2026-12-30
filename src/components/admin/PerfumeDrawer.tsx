@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Check, CirclePlus, ImagePlus, Trash2, Upload, X } from 'lucide-react'
-import type { Perfume, PerfumeState } from '../../data/perfumes'
+import {
+  PERFUME_GENDERS,
+  PERFUME_MOMENTS,
+  PERFUME_OCCASIONS,
+  PERFUME_SEASONS,
+  type Perfume,
+  type PerfumeGender,
+  type PerfumeState,
+} from '../../data/perfumes'
 
 const STATES: PerfumeState[] = ['Disponible', 'Sin stock', 'En camino', 'Próximamente']
 const BOTTLES: { value: Perfume['bottle']; label: string }[] = [
@@ -8,6 +16,48 @@ const BOTTLES: { value: Perfume['bottle']; label: string }[] = [
   { value: 'square', label: 'Rectangular' },
   { value: 'tall', label: 'Estilizado alto' },
 ]
+
+function toggleOption<T>(values: T[] | undefined, value: T): T[] {
+  const current = values ?? []
+  return current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
+}
+
+function TagToggleGroup<T extends string>({
+  label,
+  options,
+  selected,
+  disabled,
+  onToggle,
+}: {
+  label: string
+  options: T[]
+  selected: T[]
+  disabled: boolean
+  onToggle: (value: T) => void
+}) {
+  return (
+    <div className="admin-tag-group">
+      <span className="admin-tag-group-label">{label}</span>
+      <div className="admin-tag-options">
+        {options.map((option) => {
+          const active = selected.includes(option)
+          return (
+            <button
+              key={option}
+              type="button"
+              className={`admin-tag-toggle ${active ? 'selected' : ''}`}
+              aria-pressed={active}
+              disabled={disabled}
+              onClick={() => onToggle(option)}
+            >
+              {option}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 type Props = {
   perfume: Perfume | null
@@ -297,14 +347,56 @@ export default function PerfumeDrawer({
               </label>
 
               <label>
-                Presentación / Público (opcional)
+                Género
+                <select
+                  disabled={busy}
+                  value={draft.gender ?? ''}
+                  onChange={(event) => setDraft({ ...draft, gender: (event.target.value || null) as PerfumeGender | null })}
+                >
+                  <option value="">Sin definir</option>
+                  {PERFUME_GENDERS.map((gender) => (
+                    <option key={gender} value={gender}>
+                      {gender}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Presentación (opcional)
                 <input
                   disabled={busy}
-                  placeholder="Ej. Unisex · Eau de Parfum"
+                  placeholder="Ej. Eau de Parfum, Parfum"
                   value={draft.audience ?? ''}
                   onChange={(event) => setDraft({ ...draft, audience: event.target.value })}
                 />
               </label>
+
+              <div className="admin-edit-full admin-tag-editor">
+                <strong>Etiquetas para filtrar</strong>
+                <small>Se muestran en el detalle y en los filtros del catálogo.</small>
+                <TagToggleGroup
+                  label="Estación del año"
+                  options={PERFUME_SEASONS}
+                  selected={draft.seasons ?? []}
+                  disabled={busy}
+                  onToggle={(value) => setDraft((current) => (current ? { ...current, seasons: toggleOption(current.seasons, value) } : current))}
+                />
+                <TagToggleGroup
+                  label="Momento del día"
+                  options={PERFUME_MOMENTS}
+                  selected={draft.moments ?? []}
+                  disabled={busy}
+                  onToggle={(value) => setDraft((current) => (current ? { ...current, moments: toggleOption(current.moments, value) } : current))}
+                />
+                <TagToggleGroup
+                  label="Ocasión"
+                  options={PERFUME_OCCASIONS}
+                  selected={draft.occasions ?? []}
+                  disabled={busy}
+                  onToggle={(value) => setDraft((current) => (current ? { ...current, occasions: toggleOption(current.occasions, value) } : current))}
+                />
+              </div>
 
               <label>
                 Orden destacado (opcional)

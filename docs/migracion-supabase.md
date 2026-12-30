@@ -24,6 +24,7 @@ El repositorio reproduce el estado remoto con estas migraciones, en orden:
 3. `supabase/migrations/202612290001_align_promotion_perfumes.sql`: alinea `promotion_perfumes` con la forma remota regularizada: conserva `id` identity como PK y `created_at`, mantiene `UNIQUE (promotion_id, perfume_id)`, FKs con `ON DELETE CASCADE` e índice por `perfume_id`. Es idempotente.
 4. `supabase/migrations/202612290002_rls_policies.sql`: activa RLS en las tres tablas, con lectura pública (`SELECT` para `public`) y acceso total para `authenticated`.
 5. `supabase/migrations/202612290003_storage_perfumes.sql`: crea/actualiza el bucket público `Perfumes` y sus políticas de lectura pública y alta/edición/borrado solo para `authenticated` limitadas a ese bucket.
+6. `supabase/migrations/202612300001_perfume_tags.sql`: agrega a `perfumes` las columnas `gender` (`Hombre`, `Mujer`, `Unisex` o `null`), `seasons` (`Invierno`, `Primavera`, `Verano`, `Otoño`), `moments` (`Día`, `Noche`) y `occasions` (`Diario`, `Fiesta`, `Cita`, `Oficina`), con arrays no nulos por defecto `'{}'` y checks de valores permitidos. Es idempotente y quedó cubierta por las políticas RLS existentes de `perfumes`.
 
 Los nombres de las políticas de tablas y Storage se conservan iguales a los existentes en el proyecto remoto. Las migraciones no se aplicaron con Supabase CLI (el proyecto no tiene `supabase_migrations.schema_migrations`); son la versión registrada en Git de lo aplicado por Dashboard/SQL Editor y pueden ejecutarse de forma idempotente sobre una base nueva.
 
@@ -36,6 +37,7 @@ Los siguientes cambios se hicieron directamente en el proyecto `https://rmaxadmc
 3. **Storage:** bucket `Perfumes` con `public: true`, sin límite de tamaño ni MIME. Políticas `Lectura 87akzz_0` (`SELECT` público) y `subida/edicion 87akzz_0..3` (`INSERT`, `UPDATE`, `SELECT`, `DELETE` para `authenticated`), todas restringidas a `bucket_id = 'Perfumes'`.
 4. **Imágenes:** se subieron las 13 fotos al bucket `Perfumes` y se actualizó `perfumes.image_path` con la URL pública de cada objeto. No se guardaron archivos locales en la base remota.
 5. **Datos:** se importaron 13 perfumes desde el Dashboard. Odyssey Pink Pop cuesta 34.000 ARS y Odyssey BA HA MAS 42.000 ARS. Al cierre de esta verificación hay 13 perfumes, 0 promociones y 0 asociaciones.
+6. **Etiquetas estructuradas (2026-12-30):** se aplicó `202612300001_perfume_tags.sql` desde el SQL Editor del Dashboard (el MCP de Supabase solo tiene acceso de lectura). Verificación posterior de solo lectura: existen `gender`, `seasons`, `moments` y `occasions` con sus cuatro checks (`perfumes_gender_check`, `perfumes_seasons_check`, `perfumes_moments_check`, `perfumes_occasions_check`); los registros existentes conservan `gender = null` y arrays vacíos hasta cargar sus etiquetas.
 
 Verificación de solo lectura al cierre: las constraints, FKs, índices, políticas, bucket y los 13 `image_path` coinciden con lo descrito. El advisor de Supabase solo reporta `auth_leaked_password_protection` (WARN) y `multiple_permissive_policies` (WARN de rendimiento).
 

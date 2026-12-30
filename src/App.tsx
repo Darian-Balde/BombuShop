@@ -5,7 +5,18 @@ import FeaturedCarousel from './components/FeaturedCarousel'
 import PerfumeCard from './components/PerfumeCard'
 import FragranceNotes from './components/FragranceNotes'
 import PerfumeArtwork from './components/PerfumeArtwork'
-import type { Perfume } from './data/perfumes'
+import PerfumeTags from './components/PerfumeTags'
+import {
+  PERFUME_GENDERS,
+  PERFUME_MOMENTS,
+  PERFUME_OCCASIONS,
+  PERFUME_SEASONS,
+  type Perfume,
+  type PerfumeGender,
+  type PerfumeMoment,
+  type PerfumeOccasion,
+  type PerfumeSeason,
+} from './data/perfumes'
 import { catalogPreview } from './data/catalogPreview'
 import AdminPanel, { type Promotion } from './components/AdminPanel'
 import { AdminAuthShell } from './components/admin/AdminLogin'
@@ -58,6 +69,10 @@ function App() {
   })
   const [tone, setTone] = useState('Todos')
   const [availability, setAvailability] = useState<Availability>('Todos')
+  const [genderFilter, setGenderFilter] = useState<PerfumeGender | null>(null)
+  const [seasonFilter, setSeasonFilter] = useState<PerfumeSeason | null>(null)
+  const [momentFilter, setMomentFilter] = useState<PerfumeMoment | null>(null)
+  const [occasionFilter, setOccasionFilter] = useState<PerfumeOccasion | null>(null)
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<Perfume | null>(null)
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>(remoteMode ? 'loading' : 'ready')
@@ -136,12 +151,41 @@ function App() {
   const filtered = useMemo(() => catalog.filter((perfume) => {
     const matchesTone = tone === 'Todos' || perfume.tone === tone
     const search = query.trim().toLocaleLowerCase('es')
-    const matchesSearch = !search || `${perfume.name} ${perfume.brand} ${perfume.tone}`.toLocaleLowerCase('es').includes(search)
+    const searchable = [
+      perfume.name,
+      perfume.brand,
+      perfume.tone,
+      perfume.gender ?? '',
+      ...(perfume.seasons ?? []),
+      ...(perfume.moments ?? []),
+      ...(perfume.occasions ?? []),
+    ].join(' ').toLocaleLowerCase('es')
+    const matchesSearch = !search || searchable.includes(search)
     const matchesAvailability = availability === 'Todos'
       || (availability === 'Disponibles' && perfume.state === 'Disponible')
       || (availability === 'Próximos ingresos' && ['En camino', 'Próximamente'].includes(perfume.state))
-    return matchesTone && matchesSearch && matchesAvailability
-  }), [tone, availability, query, catalog])
+    const matchesGender = !genderFilter || perfume.gender === genderFilter
+    const matchesSeason = !seasonFilter || (perfume.seasons ?? []).includes(seasonFilter)
+    const matchesMoment = !momentFilter || (perfume.moments ?? []).includes(momentFilter)
+    const matchesOccasion = !occasionFilter || (perfume.occasions ?? []).includes(occasionFilter)
+    return matchesTone && matchesSearch && matchesAvailability && matchesGender && matchesSeason && matchesMoment && matchesOccasion
+  }), [tone, availability, query, genderFilter, seasonFilter, momentFilter, occasionFilter, catalog])
+
+  const tagFilterGroups: { label: string; options: string[]; active: string | null; onSelect: (value: string) => void }[] = [
+    { label: 'Estación del año', options: PERFUME_SEASONS, active: seasonFilter, onSelect: (value) => setSeasonFilter((current) => (current === value ? null : value as PerfumeSeason)) },
+    { label: 'Momento del día', options: PERFUME_MOMENTS, active: momentFilter, onSelect: (value) => setMomentFilter((current) => (current === value ? null : value as PerfumeMoment)) },
+    { label: 'Ocasión', options: PERFUME_OCCASIONS, active: occasionFilter, onSelect: (value) => setOccasionFilter((current) => (current === value ? null : value as PerfumeOccasion)) },
+    { label: 'Género', options: PERFUME_GENDERS, active: genderFilter, onSelect: (value) => setGenderFilter((current) => (current === value ? null : value as PerfumeGender)) },
+  ]
+  const clearFilters = () => {
+    setTone('Todos')
+    setAvailability('Todos')
+    setQuery('')
+    setGenderFilter(null)
+    setSeasonFilter(null)
+    setMomentFilter(null)
+    setOccasionFilter(null)
+  }
 
   const promoNames = promotion?.active ? promotion.productIds.map((id) => catalog.find((item) => item.id === id)?.name).filter(Boolean) : []
   const salePrice = (perfume: Perfume) => Math.round(perfume.price * (1 - (promotion?.discount ?? 0) / 100))
@@ -290,8 +334,19 @@ function App() {
           <label className="availability-select"><span>Disponibilidad</span><select value={availability} onChange={(event) => setAvailability(event.target.value as Availability)} aria-label="Filtrar por disponibilidad"><option>Todos</option><option>Disponibles</option><option>Próximos ingresos</option></select></label>
         </div>
         <div className="tone-row" aria-label="Filtrar por familia olfativa"><span className="tone-caption">Explorar por tono</span>{['Todos', ...new Set(catalog.map((item) => item.tone).filter((item) => item !== 'Todos'))].map((item) => <button key={item} onClick={() => setTone(item)} className={`tone-filter ${tone === item ? 'selected' : ''}`} aria-pressed={tone === item}>{item}</button>)}</div>
+        <div className="tag-filter-panel" aria-label="Filtrar por etiquetas">
+          {tagFilterGroups.map((group) => <div className="tag-filter-row" key={group.label}>
+            <span className="tag-filter-caption">{group.label}</span>
+            <div className="tag-filter-options">
+              {group.options.map((option) => {
+                const active = group.active === option
+                return <button key={option} type="button" className={`tag-filter ${active ? 'selected' : ''}`} aria-pressed={active} title={active ? 'Quitar filtro' : undefined} onClick={() => group.onSelect(option)}>{option}</button>
+              })}
+            </div>
+          </div>)}
+        </div>
         <div className="result-line"><span>{filtered.length} FRAGANCIAS</span><span>DESLIZÁ PARA DESCUBRIR</span></div>
-        {filtered.length ? <div className="product-grid">{filtered.map((perfume) => <PerfumeCard key={perfume.id} perfume={perfume} onOpen={setSelected} salePrice={promoNames.includes(perfume.name) ? salePrice(perfume) : undefined} />)}</div> : <div className="empty-state"><span>Sin resultados por ahora.</span><button onClick={() => { setTone('Todos'); setAvailability('Todos'); setQuery('') }}>Limpiar filtros</button></div>}
+        {filtered.length ? <div className="product-grid">{filtered.map((perfume) => <PerfumeCard key={perfume.id} perfume={perfume} onOpen={setSelected} salePrice={promoNames.includes(perfume.name) ? salePrice(perfume) : undefined} />)}</div> : <div className="empty-state"><span>Sin resultados por ahora.</span><button onClick={clearFilters}>Limpiar filtros</button></div>}
       </section>
 
       <section className="closing-band" id="nosotros"><div className="closing-mark">01</div><div><p>EL DETALLE HACE LA DIFERENCIA</p><h2>Una buena fragancia<br />se queda con vos.</h2></div><a href="#catalogo">Volver a explorar <ArrowRight size={16} /></a></section>
@@ -299,7 +354,7 @@ function App() {
 
     <footer className="site-footer"><a className="wordmark footer-wordmark wordmark-premium" href="#inicio"><span>BOMBU<span className="wordmark-light">.SHOP</span></span></a><span>PERFUMERÍA · JUJUY</span><span>© 2026 BOMBU.SHOP</span><button className="admin-entry" onClick={() => navigateAdmin(true)}><LockKeyhole size={13} /> Panel administrador</button></footer>
 
-    {selected && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="modal-close" onClick={() => setSelected(null)} aria-label="Cerrar detalle"><X size={19} /></button><div className="detail-art"><PerfumeArtwork perfume={selected} large /></div><div className="detail-copy"><p className="section-overline">{selected.tone.toLocaleUpperCase('es')} · {selected.volume} ML</p><p className="product-brand">{selected.brand}</p><h2 id="detail-title">{selected.name}</h2>{selected.audience && <span className="audience-label">{selected.audience}</span>}<p className="detail-description">{selected.description}</p><FragranceNotes perfume={selected} /><div className="detail-price"><span className="detail-price-values"><strong>{(promoNames.includes(selected.name) ? salePrice(selected) : selected.price).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</strong>{promoNames.includes(selected.name) && <s>{selected.price.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</s>}</span><span className={`status ${selected.state === 'Disponible' ? 'available' : selected.state === 'Sin stock' ? 'out-of-stock' : selected.state === 'En camino' ? 'incoming' : 'soon'}`}><i />{selected.state}</span></div><a className="whatsapp-cta" href={whatsappLink(selected.name, selected.volume)} target="_blank" rel="noreferrer"><MessageCircle size={19} aria-hidden="true" />Consultar por WhatsApp</a><button className="detail-done" onClick={() => setSelected(null)}>Seguir explorando <ArrowRight size={15} /></button></div></section></div>}
+    {selected && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="modal-close" onClick={() => setSelected(null)} aria-label="Cerrar detalle"><X size={19} /></button><div className="detail-art"><PerfumeArtwork perfume={selected} large /></div><div className="detail-copy"><p className="section-overline">{selected.tone.toLocaleUpperCase('es')} · {selected.volume} ML</p><p className="product-brand">{selected.brand}</p><h2 id="detail-title">{selected.name}</h2>{selected.audience && <span className="audience-label">{selected.audience}</span>}<PerfumeTags perfume={selected} /><p className="detail-description">{selected.description}</p><FragranceNotes perfume={selected} /><div className="detail-price"><span className="detail-price-values"><strong>{(promoNames.includes(selected.name) ? salePrice(selected) : selected.price).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</strong>{promoNames.includes(selected.name) && <s>{selected.price.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</s>}</span><span className={`status ${selected.state === 'Disponible' ? 'available' : selected.state === 'Sin stock' ? 'out-of-stock' : selected.state === 'En camino' ? 'incoming' : 'soon'}`}><i />{selected.state}</span></div><a className="whatsapp-cta" href={whatsappLink(selected.name, selected.volume)} target="_blank" rel="noreferrer"><MessageCircle size={19} aria-hidden="true" />Consultar por WhatsApp</a><button className="detail-done" onClick={() => setSelected(null)}>Seguir explorando <ArrowRight size={15} /></button></div></section></div>}
   </>
 }
 
