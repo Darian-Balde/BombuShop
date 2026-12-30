@@ -326,3 +326,12 @@ body{background:var(--paper);color:var(--ink)}
 .accord-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .accord-chips span{border:1px solid;border-radius:16px;padding:5px 10px;font-size:11px;color:var(--gold-bright,#d1b36b)}
 .fragrance-source{display:inline-block;font-size:11px;color:#b8a77e;text-decoration:underline;margin:8px 0}
+
+/* Ajustes móviles: evita desborde del footer y solapamiento del badge con la marca. */
+@media(max-width:700px){
+  .product-card .artwork-number{display:none}
+}
+@media(max-width:560px){
+  .site-footer{flex-wrap:wrap;justify-content:center;gap:8px 14px;padding:18px 16px}
+  .site-footer .admin-entry{flex-basis:100%;justify-content:center;padding:8px 0 2px}
+}
