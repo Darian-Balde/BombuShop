@@ -1,8 +1,35 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
-import { ArrowDownRight, ArrowLeft, ArrowRight, Check, ChevronDown, CirclePlus, ExternalLink, ImagePlus, LayoutDashboard, LockKeyhole, LogOut, Megaphone, Package, Pencil, Plus, Search, Sparkles, Trash2, X } from 'lucide-react'
-import type { Perfume, PerfumeState } from '../data/perfumes'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  ArrowDownRight,
+  ArrowRight,
+  Check,
+  LayoutDashboard,
+  LogOut,
+  Megaphone,
+  Package,
+  Pencil,
+  Plus,
+  Search,
+  Sparkles,
+  Trash2,
+} from 'lucide-react'
+import type { Perfume, PerfumeState, Promotion } from '../data/perfumes'
+import {
+  createRemotePerfume,
+  deleteRemotePerfume,
+  saveRemotePromotion,
+  updateRemotePerfume,
+  updateRemotePerfumeState,
+  uploadPerfumeImage,
+} from '../data/supabaseCatalog'
+import AdminLogin from './admin/AdminLogin'
+import AdminThumb from './admin/AdminThumb'
+import ConfirmDeleteDialog from './admin/ConfirmDeleteDialog'
+import PerfumeDrawer from './admin/PerfumeDrawer'
+import PromotionsView from './admin/PromotionsView'
 
-export type Promotion = { active: boolean; discount: number; minimum: number; message: string; productIds: number[] }
+export type { Promotion }
+
 type Props = {
   mode?: 'demo' | 'remote'
   catalog: Perfume[]
@@ -16,9 +43,43 @@ type Props = {
   onRemoteSignIn?: (email: string, password: string) => Promise<string | null>
   onRemoteSignOut?: () => Promise<void>
 }
-const states: PerfumeState[] = ['Disponible', 'Sin stock', 'En camino', 'Próximamente']
-const blankPerfume = (): Perfume => ({ id: Date.now(), name: '', brand: '', volume: 100, tone: 'Floral', state: 'Disponible', price: 0, notes: '', description: '', color: '#c8aa73', accent: '#28251f', bottle: 'round', accords: [] })
-const money = (value: number) => value.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })
+
+const STATES: PerfumeState[] = ['Disponible', 'Sin stock', 'En camino', 'Próximamente']
+const STATUS_CLASS: Record<PerfumeState, string> = {
+  Disponible: 'available',
+  'Sin stock': 'out-of-stock',
+  'En camino': 'incoming',
+  Próximamente: 'soon',
+}
+
+const blankPerfume = (): Perfume => ({
+  id: -Date.now(),
+  name: '',
+  brand: '',
+  volume: 100,
+  tone: 'Floral',
+  state: 'Disponible',
+  price: 0,
+  notes: '',
+  description: '',
+  color: '#c8aa73',
+  accent: '#28251f',
+  bottle: 'round',
+  featuredPosition: null,
+  accords: [],
+})
+
+const money = (value: number) =>
+  value.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })
+
+function sortRemoteCatalog(items: Perfume[]): Perfume[] {
+  return [...items].sort((a, b) => {
+    const posA = a.featuredPosition ?? Number.MAX_SAFE_INTEGER
+    const posB = b.featuredPosition ?? Number.MAX_SAFE_INTEGER
+    if (posA !== posB) return posA - posB
+    return a.id - b.id
+  })
+}
 
 export default function AdminPanel({
   mode = 'demo',
@@ -37,80 +98,192 @@ export default function AdminPanel({
   const [demoAuthenticated, setDemoAuthenticated] = useState(false)
   const demoUser = isRemote ? '' : (import.meta.env.VITE_ADMIN_USER || 'admin')
   const demoPassword = isRemote ? '' : (import.meta.env.VITE_ADMIN_PASSWORD || 'bombu-demo')
-  const [loginError, setLoginError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+
   const [signingOut, setSigningOut] = useState(false)
   const [section, setSection] = useState<'overview' | 'products' | 'promotion'>('overview')
   const [search, setSearch] = useState('')
-  const [editing, setEditing] = useState<Perfume | null>(null)
+  const [editing, setEditing] = useState<{ perfume: Perfume; isNew: boolean } | null>(null)
+  const [savingPerfume, setSavingPerfume] = useState(false)
+  const [drawerError, setDrawerError] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState<Perfume | null>(null)
+  const [deletingPerfume, setDeletingPerfume] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+  const [updatingStateIds, setUpdatingStateIds] = useState<number[]>([])
+  const [savingPromo, setSavingPromo] = useState(false)
+  const [promoError, setPromoError] = useState('')
+  const [actionError, setActionError] = useState('')
   const [toast, setToast] = useState('')
-  const [promoDraft, setPromoDraft] = useState<Promotion>(promotion ?? { active: false, discount: 10, minimum: 2, message: '10% llevando 2 perfumes', productIds: [9, 10] })
+
   useEffect(() => {
-    setPromoDraft(promotion ?? { active: false, discount: 10, minimum: 2, message: '10% llevando 2 perfumes', productIds: [9, 10] })
-  }, [promotion])
-  useEffect(() => {
-    if (isRemote && remoteAuthenticated) setEditing(null)
+    if (isRemote && remoteAuthenticated) {
+      setEditing(null)
+      setConfirmDelete(null)
+      setActionError('')
+    }
   }, [isRemote, remoteAuthenticated])
-  const visibleCatalog = useMemo(() => catalog.filter((item) => `${item.name} ${item.brand}`.toLowerCase().includes(search.toLowerCase())), [catalog, search])
-  const notice = (message: string) => { setToast(message); window.setTimeout(() => setToast(''), 2400) }
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(''), 2800)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
+  const visibleCatalog = useMemo(() => {
+    const q = search.trim().toLocaleLowerCase('es')
+    if (!q) return catalog
+    return catalog.filter((item) =>
+      `${item.name} ${item.brand} ${item.tone}`.toLocaleLowerCase('es').includes(q),
+    )
+  }, [catalog, search])
+
   const authenticated = isRemote ? remoteAuthenticated : demoAuthenticated
-  const activeLoginError = loginError || (isRemote ? remoteAuthError : '')
 
   if (!authenticated) {
-    const submitLogin = async (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault()
-      const data = new FormData(event.currentTarget)
-      if (isRemote) {
-        const email = String(data.get('email') ?? '').trim()
-        const password = String(data.get('password') ?? '')
-        if (!email || !password) {
-          setLoginError('Ingresá tu email y contraseña.')
-          return
-        }
-        setSubmitting(true)
-        setLoginError('')
-        const errorMessage = onRemoteSignIn ? await onRemoteSignIn(email, password) : 'Acceso remoto no disponible.'
-        setSubmitting(false)
-        if (errorMessage) setLoginError(errorMessage)
-        return
+    return (
+      <AdminLogin
+        isRemote={isRemote}
+        demoUser={demoUser}
+        demoPassword={demoPassword}
+        initialError={isRemote ? remoteAuthError : ''}
+        onExit={onExit}
+        onSubmitRemote={onRemoteSignIn}
+        onSubmitDemo={(username, password) => {
+          const valid = username === demoUser && password === demoPassword
+          setDemoAuthenticated(valid)
+          return valid ? null : 'Usuario o contraseña incorrectos.'
+        }}
+      />
+    )
+  }
+
+  const nav = [
+    { id: 'overview' as const, label: 'Resumen', icon: LayoutDashboard },
+    { id: 'products' as const, label: 'Perfumes', icon: Package },
+    { id: 'promotion' as const, label: 'Promociones', icon: Megaphone },
+  ]
+
+  const openCreatePerfume = () => {
+    setDrawerError('')
+    setEditing({ perfume: blankPerfume(), isNew: true })
+  }
+
+  const openEditPerfume = (item: Perfume) => {
+    setDrawerError('')
+    setEditing({
+      perfume: { ...item, accords: item.accords?.map((accord) => ({ ...accord })) ?? [] },
+      isNew: false,
+    })
+  }
+
+  const handleSavePerfume = async (perfume: Perfume) => {
+    if (!editing || savingPerfume) return
+    setDrawerError('')
+    setActionError('')
+
+    if (!isRemote) {
+      if (editing.isNew) {
+        const localPerfume = { ...perfume, id: Date.now() }
+        setCatalog([localPerfume, ...catalog])
+      } else {
+        setCatalog(catalog.map((item) => (item.id === perfume.id ? perfume : item)))
       }
-      const valid = data.get('username') === demoUser && data.get('password') === demoPassword
-      setDemoAuthenticated(valid)
-      setLoginError(valid ? '' : 'Usuario o contraseña incorrectos.')
+      setEditing(null)
+      setToast('Perfume guardado en la demo')
+      return
     }
 
-    return <main className="admin-login-screen">
-      <a className="admin-login-brand" href="/" onClick={(event) => { event.preventDefault(); onExit() }}>BOMBU<span>.SHOP</span></a>
-      <section className="admin-login-card">
-        <div className="admin-login-symbol"><LockKeyhole size={20} aria-hidden="true" /></div>
-        <p className="admin-kicker">ESPACIO PRIVADO</p>
-        <h1>Bienvenida de nuevo.</h1>
-        <p className="admin-login-intro">{isRemote ? 'Ingresá con tu cuenta de administrador.' : 'Ingresá para administrar tu vitrina.'}</p>
-        <form onSubmit={submitLogin} noValidate={isRemote}>
-          {isRemote ? (
-            <label>Email<input name="email" type="email" autoComplete="email" spellCheck={false} placeholder="admin@ejemplo.com" required /></label>
-          ) : (
-            <label>Usuario<input name="username" autoComplete="username" defaultValue={demoUser} /></label>
-          )}
-          <label>Contraseña<input name="password" type="password" autoComplete="current-password" placeholder={isRemote ? '••••••••' : undefined} defaultValue={isRemote ? undefined : demoPassword} required={isRemote} /></label>
-          {activeLoginError && <p className="admin-login-error" role="alert" aria-live="polite">{activeLoginError}</p>}
-          <button className="admin-primary" type="submit" disabled={submitting}>
-            {submitting ? 'Ingresando…' : <>Ingresar <ArrowRight size={16} aria-hidden="true" /></>}
-          </button>
-        </form>
-        <p className="admin-login-hint">{isRemote ? 'Sesión administrada con Supabase Auth' : 'Demo local · credenciales configurables en .env.local'}</p>
-      </section>
-      <button className="admin-back-link" onClick={onExit}><ArrowLeft size={14} aria-hidden="true" /> Volver a la tienda</button>
-    </main>
+    setSavingPerfume(true)
+    try {
+      const saved = editing.isNew
+        ? await createRemotePerfume(perfume)
+        : await updateRemotePerfume(perfume)
+      const next = editing.isNew
+        ? [saved, ...catalog]
+        : catalog.map((item) => (item.id === saved.id ? saved : item))
+      setCatalog(sortRemoteCatalog(next))
+      setEditing(null)
+      setToast(editing.isNew ? 'Perfume agregado al catálogo' : 'Perfume actualizado')
+    } catch (error) {
+      setDrawerError(error instanceof Error ? error.message : 'No se pudo guardar el perfume.')
+    } finally {
+      setSavingPerfume(false)
+    }
   }
 
-  const nav = [{ id: 'overview' as const, label: 'Resumen', icon: LayoutDashboard }, { id: 'products' as const, label: 'Perfumes', icon: Package }, { id: 'promotion' as const, label: 'Promociones', icon: Megaphone }]
-  const savePerfume = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (isRemote || !editing) return
-    setCatalog(catalog.some((item) => item.id === editing.id) ? catalog.map((item) => item.id === editing.id ? editing : item) : [editing, ...catalog])
-    setEditing(null); notice('Perfume guardado en la demo')
+  const handleStateChange = async (item: Perfume, nextState: PerfumeState) => {
+    if (nextState === item.state) return
+    setActionError('')
+
+    if (!isRemote) {
+      setCatalog(catalog.map((row) => (row.id === item.id ? { ...row, state: nextState } : row)))
+      setToast(`${item.name}: ${nextState}`)
+      return
+    }
+
+    setUpdatingStateIds((ids) => [...ids, item.id])
+    try {
+      const saved = await updateRemotePerfumeState(item.id, nextState)
+      setCatalog(catalog.map((row) => (row.id === saved.id ? saved : row)))
+      setToast(`${saved.name}: ${saved.state}`)
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'No se pudo actualizar el estado.')
+    } finally {
+      setUpdatingStateIds((ids) => ids.filter((id) => id !== item.id))
+    }
   }
+
+  const handleConfirmDelete = async (target: Perfume) => {
+    if (deletingPerfume) return
+    setDeleteError('')
+    setActionError('')
+
+    if (isRemote) {
+      setDeletingPerfume(true)
+      try {
+        await deleteRemotePerfume(target.id)
+      } catch (error) {
+        setDeleteError(error instanceof Error ? error.message : 'No se pudo eliminar el perfume.')
+        setDeletingPerfume(false)
+        return
+      }
+      setDeletingPerfume(false)
+    }
+
+    setCatalog(catalog.filter((item) => item.id !== target.id))
+    if (promotion?.productIds.includes(target.id)) {
+      setPromotion({
+        ...promotion,
+        productIds: promotion.productIds.filter((id) => id !== target.id),
+      })
+    }
+    setConfirmDelete(null)
+    if (editing?.perfume.id === target.id) setEditing(null)
+    setToast(isRemote ? 'Perfume eliminado del catálogo' : 'Perfume eliminado de la demo')
+  }
+
+  const handleSavePromotion = async (nextPromotion: Promotion) => {
+    if (savingPromo) return
+    setPromoError('')
+    setActionError('')
+
+    if (!isRemote) {
+      setPromotion(nextPromotion)
+      setToast(nextPromotion.active ? 'Promoción publicada' : 'Promoción guardada como borrador')
+      return
+    }
+
+    setSavingPromo(true)
+    try {
+      const saved = await saveRemotePromotion(nextPromotion)
+      setPromotion(saved)
+      setToast(saved.active ? 'Promoción publicada en la tienda' : 'Borrador de promoción guardado')
+    } catch (error) {
+      setPromoError(error instanceof Error ? error.message : 'No se pudo guardar la promoción.')
+    } finally {
+      setSavingPromo(false)
+    }
+  }
+
   const handleLogout = async () => {
     if (isRemote) {
       if (!onRemoteSignOut || signingOut) return
@@ -122,16 +295,353 @@ export default function AdminPanel({
     setDemoAuthenticated(false)
   }
 
-  return <div className="admin-shell">
-    <aside className="admin-sidebar"><a className="admin-side-brand" href="/" onClick={(event) => { event.preventDefault(); onExit() }}>BOMBU<span>.SHOP</span></a><div className="admin-side-label">GESTIÓN DE TIENDA</div><nav>{nav.map((item) => { const Icon = item.icon; return <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => setSection(item.id)}><Icon size={17} strokeWidth={1.7} aria-hidden="true" />{item.label}{item.id === 'promotion' && promotion?.active && <i className="admin-nav-live" />}</button> })}</nav><div className="admin-side-bottom"><div className="admin-profile"><span className="admin-avatar">B</span><div><strong>Administración</strong><small>{isRemote ? (remoteUserEmail || 'Sesión remota') : 'BombuShop · Jujuy'}</small></div><ChevronDown size={14} aria-hidden="true" /></div><button className="admin-logout" onClick={handleLogout} disabled={signingOut}><LogOut size={15} aria-hidden="true" /> {signingOut ? 'Cerrando…' : 'Cerrar sesión'}</button></div></aside>
-    <main className="admin-main"><header className="admin-topbar"><div className="admin-breadcrumb">Panel <span>/</span> {nav.find((item) => item.id === section)?.label}</div><div className="admin-top-actions"><span className={`admin-demo-state ${isRemote ? 'is-remote' : ''}`}><i /> {isRemote ? 'GUARDADO PENDIENTE' : 'DEMO LOCAL'}</span><button className="admin-mobile-logout" onClick={handleLogout} disabled={signingOut}><LogOut size={14} aria-hidden="true" /> {signingOut ? 'Cerrando…' : 'Salir'}</button><button className="admin-store-link" onClick={onExit}>Ver tienda <ExternalLink size={14} aria-hidden="true" /></button></div></header>
-      {isRemote && <div className="admin-remote-banner" role="status"><span><strong>Guardado pendiente:</strong> sesión iniciada como {remoteUserEmail || 'administrador'}. Crear, editar y borrar estarán habilitados al conectar la persistencia remota.</span></div>}
-      {isRemote && remoteAuthError && <div className="admin-remote-error" role="alert" aria-live="polite">{remoteAuthError}</div>}
-      {section === 'overview' && <section className="admin-content"><div className="admin-page-heading"><div><p className="admin-kicker">TU ESPACIO, EN ORDEN</p><h1>Buen día.</h1><p>Esto es lo que está pasando con tu vitrina.</p></div><button className="admin-primary admin-heading-action" disabled={isRemote} title={isRemote ? 'Guardado pendiente' : undefined} onClick={() => { if (isRemote) return; setEditing(blankPerfume()); setSection('products') }}><Plus size={16} aria-hidden="true" /> {isRemote ? 'Guardado pendiente' : 'Agregar perfume'}</button></div><div className="admin-stats"><article><span>Perfumes en catálogo</span><strong>{catalog.length}</strong><small><Package size={13} aria-hidden="true" /> Productos cargados</small></article><article><span>Disponibles</span><strong>{catalog.filter((item) => item.state === 'Disponible').length}</strong><small className="admin-stat-good"><i /> Visibles en la tienda</small></article><article><span>Promoción</span><strong>{promotion?.active ? `${promotion.discount}%` : '—'}</strong><small>{promotion?.active ? 'Activa en la tienda' : 'Sin promoción activa'}</small></article></div><div className="admin-overview-grid"><section className="admin-panel-block"><div className="admin-block-heading"><div><h2>Perfumes recientes</h2><p>Un vistazo rápido a tu selección.</p></div><button onClick={() => setSection('products')}>Ver catálogo <ArrowRight size={14} aria-hidden="true" /></button></div><div className="admin-mini-list">{catalog.slice(0, 5).map((item) => <div className="admin-mini-row" key={item.id}><div className="admin-mini-art" style={{ background: item.color }}><span>{item.name.slice(0, 1)}</span></div><div className="admin-mini-name"><strong>{item.name}</strong><small>{item.brand} · {item.volume} ml</small></div><span className={`admin-status-dot ${item.state === 'Disponible' ? 'is-available' : ''}`}><i />{item.state}</span><strong className="admin-mini-price">{money(item.price)}</strong></div>)}</div></section><section className="admin-promo-preview"><div className="admin-promo-preview-top"><span><Megaphone size={15} aria-hidden="true" /> VITRINA · ANUNCIO</span><span className={promotion?.active ? 'admin-on' : ''}><i />{promotion?.active ? 'PUBLICADO' : 'INACTIVO'}</span></div><div className="admin-promo-preview-copy"><Sparkles size={19} aria-hidden="true" /><h2>{promotion?.active ? promotion.message : 'Tu próxima promoción empieza acá.'}</h2><p>{promotion?.active ? `${promotion.discount}% de descuento · llevando ${promotion.minimum} productos seleccionados` : 'Creá una oferta y anunciala en la parte superior de tu tienda.'}</p><button onClick={() => setSection('promotion')}>{promotion?.active ? 'Ver promoción' : 'Ir a promociones'} <ArrowRight size={15} aria-hidden="true" /></button></div><div className="admin-promo-preview-foot"><span><span className="admin-preview-line" /> BOMBU.SHOP</span><ArrowDownRight size={16} aria-hidden="true" /></div></section></div></section>}
-      {section === 'products' && <section className="admin-content"><div className="admin-page-heading"><div><p className="admin-kicker">TU SELECCIÓN</p><h1>Perfumes</h1><p>{isRemote ? 'Vista de lectura del catálogo remoto. Guardado pendiente.' : 'Agregá fragancias y mantené el catálogo al día.'}</p></div><button className="admin-primary admin-heading-action" disabled={isRemote} title={isRemote ? 'Guardado pendiente' : undefined} onClick={() => { if (!isRemote) setEditing(blankPerfume()) }}><Plus size={16} aria-hidden="true" /> {isRemote ? 'Guardado pendiente' : 'Agregar perfume'}</button></div><div className="admin-table-tools"><label><Search size={16} aria-hidden="true" /><input placeholder="Buscar por perfume o marca" aria-label="Buscar por perfume o marca" value={search} onChange={(event) => setSearch(event.target.value)} /></label><span>{visibleCatalog.length} PERFUMES</span></div><div className="admin-table-wrap"><table className="admin-products-table"><thead><tr><th>PERFUME</th><th>PRECIO</th><th>ESTADO</th><th>ACORDES</th><th></th></tr></thead><tbody>{visibleCatalog.map((item) => <tr key={item.id}><td><div className="admin-table-product"><div className="admin-mini-art" style={{ background: item.color }}><span>{item.name.slice(0, 1)}</span></div><div><strong>{item.name}</strong><small>{item.brand} · {item.volume} ml</small></div></div></td><td>{money(item.price)}</td><td><select className="admin-status-select" aria-label={`Estado de ${item.name}`} disabled={isRemote} title={isRemote ? 'Guardado pendiente' : undefined} value={item.state} onChange={(event) => { if (isRemote) return; setCatalog(catalog.map((row) => row.id === item.id ? { ...row, state: event.target.value as PerfumeState } : row)) }}>{states.map((state) => <option key={state}>{state}</option>)}</select></td><td>{item.accords?.length ?? 0} acordes</td><td><button className="admin-icon-button" disabled={isRemote} title={isRemote ? 'Guardado pendiente' : undefined} aria-label={isRemote ? `Edición pendiente para ${item.name}` : `Editar ${item.name}`} onClick={() => { if (!isRemote) setEditing({ ...item, accords: item.accords?.map((accord) => ({ ...accord })) ?? [] }) }}><Pencil size={15} aria-hidden="true" /></button></td></tr>)}</tbody></table></div></section>}
-      {section === 'promotion' && <section className="admin-content admin-promotion-page"><div className="admin-page-heading"><div><p className="admin-kicker">UNA RAZÓN PARA VOLVER</p><h1>Promociones</h1><p>{isRemote ? 'Edición desactivada temporalmente · Guardado pendiente.' : 'Elegí tus perfumes y prepará el anuncio de tu tienda.'}</p></div><span className={`admin-promo-status ${promotion?.active ? 'published' : ''}`}><i />{promotion?.active ? 'PROMOCIÓN ACTIVA' : 'BORRADOR'}</span></div><div className="admin-promo-layout"><div className="admin-form-column"><section className="admin-form-section"><div className="admin-form-title"><span>01</span><div><h2>Configurá tu oferta</h2><p>Definí el beneficio y la cantidad necesaria.</p></div></div><div className="admin-promo-fields"><label>Descuento<div className="admin-input-suffix"><input type="number" min="1" max="90" disabled={isRemote} value={promoDraft.discount} onChange={(event) => setPromoDraft({ ...promoDraft, discount: Number(event.target.value) })} /><span>%</span></div></label><label>Compra mínima<div className="admin-input-suffix"><input type="number" min="2" disabled={isRemote} value={promoDraft.minimum} onChange={(event) => setPromoDraft({ ...promoDraft, minimum: Number(event.target.value) })} /><span>perfumes</span></div></label></div><label className="admin-field-label">Mensaje en el encabezado<input disabled={isRemote} value={promoDraft.message} onChange={(event) => setPromoDraft({ ...promoDraft, message: event.target.value })} placeholder="Ej. 10% llevando 2 perfumes" /></label></section><section className="admin-form-section admin-select-products"><div className="admin-form-title"><span>02</span><div><h2>Elegí los perfumes</h2><p>El precio con descuento se mostrará en cada producto seleccionado.</p></div></div><div className="admin-select-list">{catalog.map((item) => { const checked = promoDraft.productIds.includes(item.id); return <label key={item.id} className={`admin-select-row ${checked ? 'checked' : ''} ${isRemote ? 'is-disabled' : ''}`}><input type="checkbox" disabled={isRemote} checked={checked} onChange={() => { if (!isRemote) setPromoDraft({ ...promoDraft, productIds: checked ? promoDraft.productIds.filter((id) => id !== item.id) : [...promoDraft.productIds, item.id] }) }} /><span className="admin-checkmark"><Check size={12} aria-hidden="true" /></span><span className="admin-mini-art" style={{ background: item.color }}><span>{item.name.slice(0, 1)}</span></span><span className="admin-select-name"><strong>{item.name}</strong><small>{item.brand} · {item.volume} ml</small></span><span className="admin-select-prices"><s>{money(item.price)}</s><strong>{money(Math.round(item.price * (1 - promoDraft.discount / 100)))}</strong></span></label> })}</div></section></div><aside className="admin-promo-aside"><div className="admin-live-preview"><div className="admin-live-preview-label"><span><span className="admin-preview-line" /> VISTA PREVIA</span><span>TIENDA</span></div><div className="admin-live-banner"><Sparkles size={15} aria-hidden="true" /><strong>{promoDraft.message || `${promoDraft.discount}% llevando ${promoDraft.minimum} perfumes`}</strong><ArrowRight size={14} aria-hidden="true" /></div><div className="admin-live-product"><div className="admin-live-bottle" /><div><small>CAROLINA HERRERA</small><strong>La Bomba</strong><span><s>$134.000</s> $120.600</span></div></div><div className="admin-live-rule">Válido llevando {promoDraft.minimum} perfumes de la selección.</div></div><div className="admin-publish-card"><div><strong>{isRemote ? 'Guardado pendiente' : 'Publicá cuando quieras'}</strong><p>{isRemote ? 'Las promociones remotas se habilitarán en la próxima etapa.' : 'El aviso aparecerá arriba de la tienda y en los perfumes seleccionados.'}</p></div><button className={`admin-publish-toggle ${promoDraft.active ? 'active' : ''}`} role="switch" aria-checked={promoDraft.active} disabled={isRemote} onClick={() => { if (!isRemote) setPromoDraft({ ...promoDraft, active: !promoDraft.active }) }}><i /></button><button className="admin-primary admin-publish-button" disabled={isRemote} onClick={() => { if (isRemote) return; if (promoDraft.active && promoDraft.productIds.length === 0) { notice('Elegí al menos un perfume'); return } setPromotion(promoDraft.active ? promoDraft : { ...promoDraft, active: false }); notice(promoDraft.active ? 'Promoción publicada' : 'Promoción guardada como borrador') }}>{isRemote ? 'Guardado pendiente' : (promoDraft.active ? 'Publicar promoción' : 'Guardar borrador')} {!isRemote && <ArrowRight size={15} aria-hidden="true" />}</button></div></aside></div></section>}
-    </main>
-    {!isRemote && editing && <div className="admin-edit-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) setEditing(null) }}><form className="admin-edit-drawer" onSubmit={savePerfume}><header><div><p className="admin-kicker">CATÁLOGO</p><h2>{catalog.some((item) => item.id === editing.id) ? 'Editar perfume' : 'Agregar perfume'}</h2></div><button type="button" className="admin-icon-button" onClick={() => setEditing(null)} aria-label="Cerrar"><X size={18} /></button></header><div className="admin-edit-scroll"><label className="admin-upload-box">{editing.imagePath ? <img src={editing.imagePath} alt="Vista previa del perfume" /> : <ImagePlus size={23} />}<strong>{editing.imagePath ? 'Imagen seleccionada' : 'Subí una foto del perfume'}</strong><small>JPG, PNG o WEBP</small><input type="file" accept="image/*" onChange={(event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (file) { const reader = new FileReader(); reader.onload = () => { if (typeof reader.result === 'string') setEditing((current) => current ? { ...current, imagePath: reader.result as string } : current) }; reader.readAsDataURL(file) } }} /></label><div className="admin-edit-fields"><label>Nombre<input required value={editing.name} onChange={(event) => setEditing({ ...editing, name: event.target.value })} /></label><label>Marca<input required value={editing.brand} onChange={(event) => setEditing({ ...editing, brand: event.target.value })} /></label><label>Precio<input type="number" min="0" value={editing.price} onChange={(event) => setEditing({ ...editing, price: Number(event.target.value) })} /></label><label>Volumen (ml)<input type="number" value={editing.volume} onChange={(event) => setEditing({ ...editing, volume: Number(event.target.value) })} /></label><label>Estado<select value={editing.state} onChange={(event) => setEditing({ ...editing, state: event.target.value as PerfumeState })}>{states.map((state) => <option key={state}>{state}</option>)}</select></label><label>Familia olfativa<input value={editing.tone} onChange={(event) => setEditing({ ...editing, tone: event.target.value })} /></label><label className="admin-edit-full">Descripción<textarea rows={3} value={editing.description} onChange={(event) => setEditing({ ...editing, description: event.target.value })} /></label><div className="admin-edit-full admin-accord-editor"><div className="admin-accord-heading"><div><strong>Acordes principales</strong><small>La intensidad y el color definen cada barra.</small></div><button type="button" onClick={() => setEditing({ ...editing, accords: [...(editing.accords ?? []), { name: '', intensity: 50, color: '#d1b36b' }] })}><CirclePlus size={15} /> Agregar acorde</button></div>{(editing.accords ?? []).map((accord, index) => <div className="admin-accord-row" key={`${editing.id}-${index}`}><input aria-label="Nombre del acorde" placeholder="Ej. Floral" value={accord.name} onChange={(event) => setEditing({ ...editing, accords: editing.accords?.map((row, i) => i === index ? { ...row, name: event.target.value } : row) })} /><input aria-label="Intensidad del acorde, entre 0 y 100" type="number" min="0" max="100" value={accord.intensity} onChange={(event) => setEditing({ ...editing, accords: editing.accords?.map((row, i) => i === index ? { ...row, intensity: Math.max(0, Math.min(100, Number(event.target.value))) } : row) })} /><div className="admin-accord-swatch"><input aria-label="Color de acorde" type="color" value={accord.color} onChange={(event) => setEditing({ ...editing, accords: editing.accords?.map((row, i) => i === index ? { ...row, color: event.target.value } : row) })} /><span>{accord.color}</span></div><button type="button" className="admin-icon-button" aria-label="Eliminar acorde" onClick={() => setEditing({ ...editing, accords: editing.accords?.filter((_, i) => i !== index) })}><Trash2 size={14} /></button><div className="admin-accord-sample"><i style={{ width: `${accord.intensity}%`, backgroundColor: accord.color }} /></div></div>)}</div></div></div><footer><button type="button" className="admin-cancel-button" onClick={() => setEditing(null)}>Cancelar</button><button className="admin-primary" type="submit">Guardar perfume <Check size={15} /></button></footer></form></div>}
-    {toast && <div className="admin-toast" role="status" aria-live="polite"><Check size={15} aria-hidden="true" />{toast}</div>}
-  </div>
+  return (
+    <div className="admin-shell">
+      <aside className="admin-sidebar">
+        <a
+          className="admin-side-brand"
+          href="/"
+          onClick={(event) => {
+            event.preventDefault()
+            onExit()
+          }}
+        >
+          BOMBU<span>.SHOP</span>
+        </a>
+        <div className="admin-side-label">GESTIÓN DE TIENDA</div>
+        <nav aria-label="Secciones del panel">
+          {nav.map((item) => {
+            const Icon = item.icon
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={section === item.id ? 'active' : ''}
+                aria-current={section === item.id ? 'page' : undefined}
+                onClick={() => setSection(item.id)}
+              >
+                <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                {item.label}
+                {item.id === 'promotion' && promotion?.active && <i className="admin-nav-live" aria-hidden="true" />}
+              </button>
+            )
+          })}
+        </nav>
+
+        <div className="admin-side-bottom">
+          <div className="admin-profile">
+            <span className="admin-avatar" aria-hidden="true">
+              B
+            </span>
+            <div>
+              <strong>Administración</strong>
+              <small>{isRemote ? remoteUserEmail || 'Sesión remota' : 'BombuShop · Jujuy'}</small>
+            </div>
+          </div>
+          <button type="button" className="admin-logout" onClick={handleLogout} disabled={signingOut}>
+            <LogOut size={16} aria-hidden="true" />
+            {signingOut ? 'Cerrando…' : 'Cerrar sesión'}
+          </button>
+        </div>
+      </aside>
+
+      <main className="admin-main">
+        <header className="admin-topbar">
+          <div className="admin-breadcrumb">
+            Panel <span>/</span> <strong>{nav.find((item) => item.id === section)?.label}</strong>
+          </div>
+          <div className="admin-top-actions">
+            <span className={`admin-demo-state ${isRemote ? 'is-remote' : ''}`}>
+              <i aria-hidden="true" />
+              {isRemote ? 'SUPABASE CONECTADO' : 'DEMO LOCAL'}
+            </span>
+            <button type="button" className="admin-mobile-logout" onClick={handleLogout} disabled={signingOut}>
+              <LogOut size={15} aria-hidden="true" />
+              {signingOut ? 'Cerrando…' : 'Salir'}
+            </button>
+            <button type="button" className="admin-store-link" onClick={onExit}>
+              Ver tienda <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </header>
+
+        {((isRemote && remoteAuthError) || actionError) && (
+          <div className="admin-remote-error" role="alert" aria-live="polite">
+            {actionError || remoteAuthError}
+          </div>
+        )}
+
+        {section === 'overview' && (
+          <section className="admin-content">
+            <div className="admin-page-heading">
+              <div>
+                <p className="admin-kicker">Tu espacio, en orden</p>
+                <h1>Buen día.</h1>
+                <p>Resumen rápido de tu catálogo, disponibilidad y promociones activas.</p>
+              </div>
+              <button
+                type="button"
+                className="admin-primary"
+                onClick={() => {
+                  setSection('products')
+                  openCreatePerfume()
+                }}
+              >
+                <Plus size={17} aria-hidden="true" />
+                Agregar perfume
+              </button>
+            </div>
+
+            <div className="admin-stats">
+              <article>
+                <span>Perfumes en catálogo</span>
+                <strong>{catalog.length}</strong>
+                <small>
+                  <Package size={15} aria-hidden="true" /> Productos cargados
+                </small>
+              </article>
+              <article>
+                <span>Disponibles</span>
+                <strong>{catalog.filter((item) => item.state === 'Disponible').length}</strong>
+                <small className="admin-stat-good">
+                  <i aria-hidden="true" /> Listos para consulta
+                </small>
+              </article>
+              <article>
+                <span>Promoción</span>
+                <strong>{promotion?.active ? `${promotion.discount}%` : '—'}</strong>
+                <small>{promotion?.active ? 'Activa en la tienda' : 'Sin promoción activa'}</small>
+              </article>
+            </div>
+
+            <div className="admin-overview-grid">
+              <section className="admin-panel-block">
+                <div className="admin-block-heading">
+                  <div>
+                    <h2>Perfumes recientes</h2>
+                    <p>Un vistazo rápido a tu selección actual.</p>
+                  </div>
+                  <button type="button" onClick={() => setSection('products')}>
+                    Ver catálogo <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="admin-mini-list">
+                  {catalog.slice(0, 5).map((item) => (
+                    <div className="admin-mini-row" key={item.id}>
+                      <AdminThumb perfume={item} />
+                      <div className="admin-mini-name">
+                        <strong>{item.name}</strong>
+                        <small>
+                          {item.brand} · {item.volume} ml
+                        </small>
+                      </div>
+                      <span className={`admin-state-pill ${STATUS_CLASS[item.state]}`}>
+                        <i aria-hidden="true" />
+                        {item.state}
+                      </span>
+                      <strong className="admin-mini-price">{money(item.price)}</strong>
+                    </div>
+                  ))}
+                  {catalog.length === 0 && (
+                    <p style={{ color: 'var(--adm-muted)', margin: '12px 0 0' }}>
+                      Todavía no hay perfumes cargados en el catálogo.
+                    </p>
+                  )}
+                </div>
+              </section>
+
+              <section className="admin-promo-preview">
+                <div className="admin-promo-preview-top">
+                  <span>
+                    <Megaphone size={15} aria-hidden="true" /> VITRINA · ANUNCIO
+                  </span>
+                  <span className={promotion?.active ? 'admin-on' : ''}>
+                    <i aria-hidden="true" />
+                    {promotion?.active ? 'PUBLICADO' : 'INACTIVO'}
+                  </span>
+                </div>
+                <div className="admin-promo-preview-copy">
+                  <Sparkles size={20} aria-hidden="true" />
+                  <h2>{promotion?.active ? promotion.message : 'Tu próxima promoción empieza acá.'}</h2>
+                  <p>
+                    {promotion?.active
+                      ? `${promotion.discount}% de descuento · llevando ${promotion.minimum} productos seleccionados`
+                      : 'Creá una oferta y anunciala en la parte superior de tu tienda.'}
+                  </p>
+                  <button type="button" onClick={() => setSection('promotion')}>
+                    {promotion?.active ? 'Editar promoción' : 'Ir a promociones'} <ArrowRight size={15} aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="admin-promo-preview-foot">
+                  <span>
+                    <span className="admin-preview-line" /> BOMBU.SHOP
+                  </span>
+                  <ArrowDownRight size={17} aria-hidden="true" />
+                </div>
+              </section>
+            </div>
+          </section>
+        )}
+
+        {section === 'products' && (
+          <section className="admin-content">
+            <div className="admin-page-heading">
+              <div>
+                <p className="admin-kicker">Tu selección</p>
+                <h1>Perfumes</h1>
+                <p>Agregá fragancias, actualizá precios o estados y mantené el catálogo al día.</p>
+              </div>
+              <button type="button" className="admin-primary" onClick={openCreatePerfume}>
+                <Plus size={17} aria-hidden="true" />
+                Agregar perfume
+              </button>
+            </div>
+
+            <search className="admin-table-tools">
+              <label>
+                <Search size={18} aria-hidden="true" />
+                <input
+                  type="search"
+                  placeholder="Buscar por perfume, marca o familia olfativa"
+                  aria-label="Buscar por perfume, marca o familia olfativa"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </label>
+              <span>{visibleCatalog.length} PERFUMES</span>
+            </search>
+
+            <div className="admin-table-wrap" role="region" aria-label="Listado de perfumes" tabIndex={0}>
+              <table className="admin-products-table">
+                <thead>
+                  <tr>
+                    <th>PERFUME</th>
+                    <th>PRECIO</th>
+                    <th>ESTADO</th>
+                    <th>ACORDES</th>
+                    <th style={{ textAlign: 'right' }}>ACCIONES</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleCatalog.map((item) => {
+                    const updatingState = updatingStateIds.includes(item.id)
+                    return (
+                      <tr key={item.id}>
+                        <td>
+                          <div className="admin-table-product">
+                            <AdminThumb perfume={item} />
+                            <div>
+                              <strong>{item.name}</strong>
+                              <small>
+                                {item.brand} · {item.volume} ml · {item.tone}
+                              </small>
+                              {item.featuredPosition && (
+                                <span className="admin-featured-tag">Destacado #{item.featuredPosition}</span>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td data-label="Precio">
+                          <strong>{money(item.price)}</strong>
+                        </td>
+                        <td data-label="Estado">
+                          <select
+                            className="admin-status-select"
+                            aria-label={`Estado de ${item.name}`}
+                            disabled={updatingState}
+                            value={item.state}
+                            onChange={(event) => handleStateChange(item, event.target.value as PerfumeState)}
+                          >
+                            {STATES.map((state) => (
+                              <option key={state} value={state}>
+                                {state}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td data-label="Acordes">{item.accords?.length ?? 0} acordes</td>
+                        <td>
+                          <div className="admin-row-actions">
+                            <button
+                              type="button"
+                              className="admin-icon-button"
+                              aria-label={`Editar ${item.name}`}
+                              title={`Editar ${item.name}`}
+                              onClick={() => openEditPerfume(item)}
+                            >
+                              <Pencil size={16} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-icon-button is-danger"
+                              aria-label={`Eliminar ${item.name}`}
+                              title={`Eliminar ${item.name}`}
+                              onClick={() => {
+                                setDeleteError('')
+                                setConfirmDelete(item)
+                              }}
+                            >
+                              <Trash2 size={16} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                  {visibleCatalog.length === 0 && (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--adm-muted)' }}>
+                        No encontramos perfumes que coincidan con «{search}».
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {section === 'promotion' && (
+          <PromotionsView
+            catalog={catalog}
+            promotion={promotion}
+            saving={savingPromo}
+            error={promoError}
+            onSavePromotion={handleSavePromotion}
+          />
+        )}
+      </main>
+
+      <PerfumeDrawer
+        perfume={editing?.perfume ?? null}
+        isNew={editing?.isNew ?? false}
+        isRemote={isRemote}
+        saving={savingPerfume}
+        error={drawerError}
+        onClose={() => setEditing(null)}
+        onSave={handleSavePerfume}
+        onRequestDelete={(target) => {
+          setDeleteError('')
+          setConfirmDelete(target)
+        }}
+        onUploadImage={isRemote ? uploadPerfumeImage : undefined}
+      />
+
+      <ConfirmDeleteDialog
+        perfume={confirmDelete}
+        deleting={deletingPerfume}
+        error={deleteError}
+        onCancel={() => setConfirmDelete(null)}
+        onConfirm={handleConfirmDelete}
+      />
+
+      {toast && (
+        <div className="admin-toast" role="status" aria-live="polite">
+          <Check size={16} aria-hidden="true" />
+          {toast}
+        </div>
+      )}
+    </div>
+  )
 }

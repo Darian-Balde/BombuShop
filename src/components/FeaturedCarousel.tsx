@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
-import { perfumes, type Perfume } from '../data/perfumes'
+import { editorialHeroPerfume, type Perfume } from '../data/perfumes'
 import PerfumeArtwork from './PerfumeArtwork'
 import type { Promotion } from './AdminPanel'
 
@@ -11,7 +11,7 @@ const themes: Record<number, { base: string; glow: string; accent: string }> = {
 }
 
 // Destacado editorial conservado del prototipo, fuera del inventario comercial.
-const odysseyEditorial: Perfume = { ...perfumes.find((item) => item.id === 9)!, id: -1 }
+const odysseyEditorial: Perfume = { ...editorialHeroPerfume, id: -1 }
 
 export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onSelect: (perfume: Perfume) => void; promotion: Promotion | null; catalog: Perfume[] }) {
   const odyssey = catalog.find((item) => /odyssey\s*ba\s*ha\s*mas/i.test(item.name))
@@ -25,6 +25,9 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
   const active = carouselProducts[index % carouselProducts.length]
   const originalHero = active === odysseyEditorial || active === odyssey
   const editorialOnly = active === odysseyEditorial
+  const heroImage = originalHero && active.imagePath?.startsWith('http')
+    ? active.imagePath
+    : '/products/odyssey-bahamas-bottle.png'
   const theme = originalHero ? themes[9] : { base: '#0d0a08', glow: active.color, accent: '#d3b66d' }
   const style = { '--scene-base': theme.base, '--scene-glow': theme.glow, '--scene-accent': theme.accent } as CSSProperties
 
@@ -83,7 +86,15 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
       <div className="hero-art">
         <div className={`hero-product-slide slide-${slideDirection}`} key={`art-${active.id}`}>
           {originalHero
-            ? <img className="hero-bottle-cutout" src="/products/odyssey-bahamas-bottle.png" alt="Frasco de Odyssey BA HA MAS de Armaf" />
+            ? <img
+                className="hero-bottle-cutout"
+                src={heroImage}
+                alt={`Frasco de ${active.name} de ${active.brand}`}
+                onError={(event) => {
+                  const fallback = '/products/odyssey-bahamas-bottle.png'
+                  if (event.currentTarget.getAttribute('src') !== fallback) event.currentTarget.src = fallback
+                }}
+              />
             : <PerfumeArtwork perfume={active} large />}
         </div>
       </div>

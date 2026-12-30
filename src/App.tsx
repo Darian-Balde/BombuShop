@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { ArrowLeft, ArrowRight, LockKeyhole, LogOut, MessageCircle, Search, X } from 'lucide-react'
+import { ArrowRight, LockKeyhole, LogOut, MessageCircle, Search, X } from 'lucide-react'
 import FeaturedCarousel from './components/FeaturedCarousel'
 import PerfumeCard from './components/PerfumeCard'
 import FragranceNotes from './components/FragranceNotes'
@@ -8,12 +8,13 @@ import PerfumeArtwork from './components/PerfumeArtwork'
 import type { Perfume } from './data/perfumes'
 import { catalogPreview } from './data/catalogPreview'
 import AdminPanel, { type Promotion } from './components/AdminPanel'
+import { AdminAuthShell } from './components/admin/AdminLogin'
 import { loadRemoteCatalog, remoteConfigured, remoteMode } from './data/supabaseCatalog'
 import { formatAuthError, missingSupabaseConfigMessage, supabase } from './lib/supabaseClient'
 
 type Availability = 'Todos' | 'Disponibles' | 'Próximos ingresos'
 const whatsappNumber = '5493885812591'
-const whatsappLink = (perfumeName: string) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hola! Estoy interesado en ${perfumeName}`)}`
+const whatsappLink = (perfumeName: string, volume: number) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hola, vi el perfume ${perfumeName} (${volume}ml) en BombuShop y quería consultar por él.`)}`
 
 function loadLocalPreview(): Perfume[] {
   try {
@@ -106,11 +107,13 @@ function App() {
     }
   }, [])
 
+  const loadIncludeDrafts = adminMode && authState === 'authenticated'
+
   useEffect(() => {
     if (!remoteMode) return
     const controller = new AbortController()
     setLoadState('loading')
-    loadRemoteCatalog(controller.signal).then((result) => {
+    loadRemoteCatalog(controller.signal, loadIncludeDrafts).then((result) => {
       setCatalog(result.catalog); setPromotion(result.promotion); setLoadState('ready')
     }).catch((error: unknown) => {
       if (controller.signal.aborted) return
@@ -118,7 +121,7 @@ function App() {
       setLoadState('error')
     })
     return () => controller.abort()
-  }, [attempt])
+  }, [attempt, loadIncludeDrafts])
   useEffect(() => { if (!remoteMode) localStorage.setItem('bombushop-catalog-preview-v3', JSON.stringify(catalog)) }, [catalog])
   useEffect(() => { if (!remoteMode) { if (promotion) localStorage.setItem('bombushop-demo-promotion', JSON.stringify(promotion)); else localStorage.removeItem('bombushop-demo-promotion') } }, [promotion])
   useEffect(() => {
@@ -190,16 +193,18 @@ function App() {
 
   if (adminMode && remoteMode) {
     if (authState === 'loading') {
-      return <main className="admin-login-screen" aria-busy="true">
-        <a className="admin-login-brand" href="/" onClick={(event) => { event.preventDefault(); navigateAdmin(false) }}>BOMBU<span>.SHOP</span></a>
-        <section className="admin-login-card" role="status" aria-live="polite">
-          <div className="admin-login-symbol"><LockKeyhole size={20} aria-hidden="true" /></div>
-          <p className="admin-kicker">ESPACIO PRIVADO</p>
-          <h1>Comprobando sesión…</h1>
-          <p className="admin-login-intro">Verificando el acceso de administración.</p>
-        </section>
-        <button className="admin-back-link" onClick={() => navigateAdmin(false)}><ArrowLeft size={14} aria-hidden="true" /> Volver a la tienda</button>
-      </main>
+      return (
+        <AdminAuthShell onExit={() => navigateAdmin(false)}>
+          <section className="admin-login-card" role="status" aria-live="polite" aria-busy="true">
+            <div className="admin-login-symbol">
+              <LockKeyhole size={20} aria-hidden="true" />
+            </div>
+            <p className="admin-kicker">Espacio privado</p>
+            <h1>Comprobando sesión…</h1>
+            <p className="admin-login-intro">Verificando el acceso de administración en Supabase.</p>
+          </section>
+        </AdminAuthShell>
+      )
     }
     if (!authSession) {
       return <AdminPanel
@@ -216,20 +221,30 @@ function App() {
       />
     }
     if (loadState !== 'ready') {
-      return <main className="admin-login-screen">
-        <a className="admin-login-brand" href="/" onClick={(event) => { event.preventDefault(); navigateAdmin(false) }}>BOMBU<span>.SHOP</span></a>
-        <section className="admin-login-card" role="status" aria-live="polite">
-          <div className="admin-login-symbol"><LockKeyhole size={20} aria-hidden="true" /></div>
-          <p className="admin-kicker">ADMINISTRACIÓN REMOTA</p>
-          <h1>{loadState === 'loading' ? 'Cargando catálogo…' : 'No se pudo cargar el catálogo'}</h1>
-          {loadState === 'error' && <>
-            <p className="admin-login-intro">{remoteConfigured ? loadError : missingSupabaseConfigMessage}</p>
-            <button className="admin-primary" type="button" onClick={() => setAttempt((value) => value + 1)}>Reintentar</button>
-          </>}
-          <button className="admin-remote-signout-link" type="button" onClick={handleRemoteSignOut}><LogOut size={14} aria-hidden="true" /> Cerrar sesión</button>
-        </section>
-        <button className="admin-back-link" onClick={() => navigateAdmin(false)}><ArrowLeft size={14} aria-hidden="true" /> Volver a la tienda</button>
-      </main>
+      return (
+        <AdminAuthShell onExit={() => navigateAdmin(false)}>
+          <section className="admin-login-card" role="status" aria-live="polite">
+            <div className="admin-login-symbol">
+              <LockKeyhole size={20} aria-hidden="true" />
+            </div>
+            <p className="admin-kicker">Administración remota</p>
+            <h1>{loadState === 'loading' ? 'Cargando catálogo…' : 'No se pudo cargar el catálogo'}</h1>
+            <p className="admin-login-intro">
+              {loadState === 'error'
+                ? (remoteConfigured ? loadError : missingSupabaseConfigMessage)
+                : 'Sincronizando perfumes y promociones desde Supabase.'}
+            </p>
+            {loadState === 'error' && (
+              <button className="admin-primary" type="button" onClick={() => setAttempt((value) => value + 1)}>
+                Reintentar
+              </button>
+            )}
+            <button className="admin-remote-signout-link" type="button" onClick={handleRemoteSignOut}>
+              <LogOut size={15} aria-hidden="true" /> Cerrar sesión
+            </button>
+          </section>
+        </AdminAuthShell>
+      )
     }
     return <AdminPanel
       mode="remote"
@@ -284,7 +299,7 @@ function App() {
 
     <footer className="site-footer"><a className="wordmark footer-wordmark wordmark-premium" href="#inicio"><span>BOMBU<span className="wordmark-light">.SHOP</span></span></a><span>PERFUMERÍA · JUJUY</span><span>© 2026 BOMBU.SHOP</span><button className="admin-entry" onClick={() => navigateAdmin(true)}><LockKeyhole size={13} /> Panel administrador</button></footer>
 
-    {selected && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="modal-close" onClick={() => setSelected(null)} aria-label="Cerrar detalle"><X size={19} /></button><div className="detail-art"><PerfumeArtwork perfume={selected} large /></div><div className="detail-copy"><p className="section-overline">{selected.tone.toLocaleUpperCase('es')} · {selected.volume} ML</p><p className="product-brand">{selected.brand}</p><h2 id="detail-title">{selected.name}</h2>{selected.audience && <span className="audience-label">{selected.audience}</span>}<p className="detail-description">{selected.description}</p><FragranceNotes perfume={selected} /><div className="detail-price"><span className="detail-price-values"><strong>{(promoNames.includes(selected.name) ? salePrice(selected) : selected.price).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</strong>{promoNames.includes(selected.name) && <s>{selected.price.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</s>}</span><span className={`status ${selected.state === 'Disponible' ? 'available' : selected.state === 'Sin stock' ? 'out-of-stock' : selected.state === 'En camino' ? 'incoming' : 'soon'}`}><i />{selected.state}</span></div><a className="whatsapp-cta" href={whatsappLink(selected.name)} target="_blank" rel="noreferrer"><MessageCircle size={19} aria-hidden="true" />Consultar por WhatsApp</a><button className="detail-done" onClick={() => setSelected(null)}>Seguir explorando <ArrowRight size={15} /></button></div></section></div>}
+    {selected && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><button className="modal-close" onClick={() => setSelected(null)} aria-label="Cerrar detalle"><X size={19} /></button><div className="detail-art"><PerfumeArtwork perfume={selected} large /></div><div className="detail-copy"><p className="section-overline">{selected.tone.toLocaleUpperCase('es')} · {selected.volume} ML</p><p className="product-brand">{selected.brand}</p><h2 id="detail-title">{selected.name}</h2>{selected.audience && <span className="audience-label">{selected.audience}</span>}<p className="detail-description">{selected.description}</p><FragranceNotes perfume={selected} /><div className="detail-price"><span className="detail-price-values"><strong>{(promoNames.includes(selected.name) ? salePrice(selected) : selected.price).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</strong>{promoNames.includes(selected.name) && <s>{selected.price.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</s>}</span><span className={`status ${selected.state === 'Disponible' ? 'available' : selected.state === 'Sin stock' ? 'out-of-stock' : selected.state === 'En camino' ? 'incoming' : 'soon'}`}><i />{selected.state}</span></div><a className="whatsapp-cta" href={whatsappLink(selected.name, selected.volume)} target="_blank" rel="noreferrer"><MessageCircle size={19} aria-hidden="true" />Consultar por WhatsApp</a><button className="detail-done" onClick={() => setSelected(null)}>Seguir explorando <ArrowRight size={15} /></button></div></section></div>}
   </>
 }
 
