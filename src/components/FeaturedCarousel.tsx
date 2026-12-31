@@ -1,17 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
-import { editorialHeroPerfume, type Perfume } from '../data/perfumes'
+import type { Perfume } from '../data/perfumes'
 import PerfumeArtwork from './PerfumeArtwork'
 import type { Promotion } from './AdminPanel'
-
-const themes: Record<number, { base: string; glow: string; accent: string }> = {
-  9: { base: '#090907', glow: '#786037', accent: '#d3b66d' },
-  10: { base: '#090a0b', glow: '#696044', accent: '#d3b66d' },
-  11: { base: '#0d0a08', glow: '#80643a', accent: '#d3b66d' },
-}
-
-// Destacado editorial conservado del prototipo, fuera del inventario comercial.
-const odysseyEditorial: Perfume = { ...editorialHeroPerfume, id: -1 }
 
 type VideoSlide = {
   key: string
@@ -66,7 +57,6 @@ const videoSlides: VideoSlide[] = [
 ]
 
 export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onSelect: (perfume: Perfume) => void; promotion: Promotion | null; catalog: Perfume[] }) {
-  const odyssey = catalog.find((item) => /odyssey\s*ba\s*ha\s*mas/i.test(item.name))
   const featured = [
     catalog.find((item) => /9pm\s*night\s*out/i.test(item.name)),
     catalog.find((item) => /born\s*in\s*roma\s*intense/i.test(item.name)),
@@ -74,12 +64,8 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
     catalog.find((item) => /9pm\s*rebel/i.test(item.name)),
     catalog.find((item) => /aqua\s*odyssey/i.test(item.name)),
   ].filter((item): item is Perfume => Boolean(item))
-  const fallback = catalog.filter((item) => item !== odyssey && !featured.includes(item))
-  const carouselProducts = [
-    odyssey ?? odysseyEditorial,
-    ...featured,
-    ...fallback.slice(0, Math.max(0, 3 - (1 + featured.length))),
-  ]
+  const fallback = catalog.filter((item) => !/odyssey\s*ba\s*ha\s*mas/i.test(item.name) && !featured.includes(item))
+  const carouselProducts = [...featured, ...fallback.slice(0, Math.max(0, 3 - featured.length))]
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
@@ -89,22 +75,6 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [compactViewport, setCompactViewport] = useState(() => window.matchMedia('(max-width: 700px)').matches)
   const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next')
-  const active = carouselProducts[index % carouselProducts.length]
-  const originalHero = active === odysseyEditorial || active === odyssey
-  const videoSlide = originalHero ? null : videoSlides.find((slide) => slide.match.test(active.name))
-  const editorialOnly = active === odysseyEditorial
-  const heroPhoto = originalHero || Boolean(videoSlide)
-  const heroImage = originalHero
-    ? (active.imagePath?.startsWith('http') ? active.imagePath : '/products/odyssey-bahamas-bottle.png')
-    : videoSlide ? (active.imagePath || videoSlide.image) : ''
-  const heroVideo = originalHero
-    ? '/videos/odyssey-bahamas.mp4'
-    : videoSlide ? (compactViewport ? videoSlide.mobile : videoSlide.pc) : null
-  const theme = originalHero
-    ? themes[9]
-    : videoSlide ? videoSlide.theme : { base: '#0d0a08', glow: active.color, accent: '#d3b66d' }
-  const slideClass = originalHero ? 'slide-9' : videoSlide ? `slide-${videoSlide.key}` : 'slide-custom'
-  const style = { '--scene-base': theme.base, '--scene-glow': theme.glow, '--scene-accent': theme.accent } as CSSProperties
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -120,13 +90,24 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
   }, [])
 
   useEffect(() => {
-    if (paused || hovered || focused || touching || reducedMotion) return
+    if (!carouselProducts.length || paused || hovered || focused || touching || reducedMotion) return
     const timer = window.setInterval(() => {
       setSlideDirection('next')
       setIndex((current) => (current + 1) % carouselProducts.length)
     }, 7200)
     return () => window.clearInterval(timer)
-  }, [focused, hovered, index, paused, reducedMotion, touching])
+  }, [carouselProducts.length, focused, hovered, index, paused, reducedMotion, touching])
+
+  const active = carouselProducts[index % (carouselProducts.length || 1)]
+  if (!active) return null
+
+  const videoSlide = videoSlides.find((slide) => slide.match.test(active.name))
+  const heroPhoto = Boolean(videoSlide)
+  const heroImage = videoSlide ? (active.imagePath || videoSlide.image) : ''
+  const heroVideo = videoSlide ? (compactViewport ? videoSlide.mobile : videoSlide.pc) : null
+  const theme = videoSlide ? videoSlide.theme : { base: '#0d0a08', glow: active.color, accent: '#d3b66d' }
+  const slideClass = videoSlide ? `slide-${videoSlide.key}` : 'slide-custom'
+  const style = { '--scene-base': theme.base, '--scene-glow': theme.glow, '--scene-accent': theme.accent } as CSSProperties
 
   const goTo = (nextIndex: number, direction: 'next' | 'prev') => {
     if (nextIndex === index) return
@@ -182,12 +163,12 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
     </div>}
     <div className="carousel-atmosphere" aria-hidden="true"><i /><i /><i /><b /></div>
     <div className={`hero-copy slide-${slideDirection}`} key={`copy-${active.id}`}>
-      <p className="hero-brand">{active.brand} <span>·</span> {editorialOnly ? 'DESTACADO EDITORIAL' : 'PERFUME DESTACADO'}</p>
+      <p className="hero-brand">{active.brand} <span>·</span> PERFUME DESTACADO</p>
       <h1>{active.name}</h1>
       <p className="hero-meta">{active.tone} <span>·</span> {active.volume} ml</p>
       <p className="hero-description">{active.description}</p>
-      {!editorialOnly && <div className="hero-price-row"><strong className={promotion?.productIds.includes(active.id) ? 'hero-sale-price' : ''}>{(promotion?.productIds.includes(active.id) ? Math.round(active.price * (1 - promotion.discount / 100)) : active.price).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</strong>{promotion?.productIds.includes(active.id) && <s>{active.price.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</s>}</div>}
-      <div className="hero-actions">{editorialOnly ? <a className="hero-cta" href="#catalogo">Explorar catálogo <ArrowRight size={16} /></a> : <><button className="hero-cta" onClick={() => onSelect(active)}>Conocer fragancia <ArrowRight size={16} /></button><a className="hero-secondary" href="#catalogo">Explorar catálogo</a></>}</div>
+      <div className="hero-price-row"><strong className={promotion?.productIds.includes(active.id) ? 'hero-sale-price' : ''}>{(promotion?.productIds.includes(active.id) ? Math.round(active.price * (1 - promotion.discount / 100)) : active.price).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</strong>{promotion?.productIds.includes(active.id) && <s>{active.price.toLocaleString('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })}</s>}</div>
+      <div className="hero-actions"><button className="hero-cta" onClick={() => onSelect(active)}>Conocer fragancia <ArrowRight size={16} /></button><a className="hero-secondary" href="#catalogo">Explorar catálogo</a></div>
     </div>
     <div className="hero-art-wrap">
       <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
@@ -199,8 +180,8 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
                 src={heroImage}
                 alt={`Frasco de ${active.name} de ${active.brand}`}
                 onError={(event) => {
-                  const fallbackImage = videoSlide?.image ?? '/products/odyssey-bahamas-bottle.png'
-                  if (event.currentTarget.getAttribute('src') !== fallbackImage) event.currentTarget.src = fallbackImage
+                  const fallbackImage = videoSlide?.image
+                  if (fallbackImage && event.currentTarget.getAttribute('src') !== fallbackImage) event.currentTarget.src = fallbackImage
                 }}
               />
             : <PerfumeArtwork perfume={active} large />}
