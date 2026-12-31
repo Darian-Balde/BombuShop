@@ -15,7 +15,12 @@ const odysseyEditorial: Perfume = { ...editorialHeroPerfume, id: -1 }
 
 export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onSelect: (perfume: Perfume) => void; promotion: Promotion | null; catalog: Perfume[] }) {
   const odyssey = catalog.find((item) => /odyssey\s*ba\s*ha\s*mas/i.test(item.name))
-  const carouselProducts = [odyssey ?? odysseyEditorial, ...catalog.filter((item) => item !== odyssey).slice(0, 2)]
+  const ninePm = catalog.find((item) => /9pm\s*night\s*out/i.test(item.name))
+  const carouselProducts = [
+    odyssey ?? odysseyEditorial,
+    ...(ninePm ? [ninePm] : []),
+    ...catalog.filter((item) => item !== odyssey && item !== ninePm).slice(0, ninePm ? 1 : 2),
+  ]
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
@@ -23,21 +28,35 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
   const [touching, setTouching] = useState(false)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [compactViewport, setCompactViewport] = useState(() => window.matchMedia('(max-width: 700px)').matches)
   const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next')
   const active = carouselProducts[index % carouselProducts.length]
   const originalHero = active === odysseyEditorial || active === odyssey
+  const activeIsNinePm = /9pm\s*night\s*out/i.test(active.name)
   const editorialOnly = active === odysseyEditorial
-  const heroImage = originalHero && active.imagePath?.startsWith('http')
-    ? active.imagePath
-    : '/products/odyssey-bahamas-bottle.png'
-  const theme = originalHero ? themes[9] : { base: '#0d0a08', glow: active.color, accent: '#d3b66d' }
+  const heroPhoto = originalHero || activeIsNinePm
+  const heroImage = originalHero
+    ? (active.imagePath?.startsWith('http') ? active.imagePath : '/products/odyssey-bahamas-bottle.png')
+    : activeIsNinePm
+      ? (active.imagePath || '/catalogo/9pm%20Night%20Out.avif')
+      : ''
+  const heroVideo = activeIsNinePm
+    ? (compactViewport ? '/videos/9pm-night-out-mobile.mp4' : '/videos/9pm-night-out-pc.mp4')
+    : originalHero ? '/videos/odyssey-bahamas.mp4' : null
+  const theme = activeIsNinePm ? { base: '#090907', glow: '#786037', accent: '#d3b66d' } : originalHero ? themes[9] : { base: '#0d0a08', glow: active.color, accent: '#d3b66d' }
   const style = { '--scene-base': theme.base, '--scene-glow': theme.glow, '--scene-accent': theme.accent } as CSSProperties
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
     const updatePreference = (event: MediaQueryListEvent) => setReducedMotion(event.matches)
     preference.addEventListener('change', updatePreference)
-    return () => preference.removeEventListener('change', updatePreference)
+    const viewport = window.matchMedia('(max-width: 700px)')
+    const updateViewport = (event: MediaQueryListEvent) => setCompactViewport(event.matches)
+    viewport.addEventListener('change', updateViewport)
+    return () => {
+      preference.removeEventListener('change', updatePreference)
+      viewport.removeEventListener('change', updateViewport)
+    }
   }, [])
 
   useEffect(() => {
@@ -83,7 +102,7 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
 
   return <section
     id="inicio"
-    className={`hero hero-carousel ${originalHero ? 'slide-9' : 'slide-custom'}`}
+    className={`hero hero-carousel ${originalHero ? 'slide-9' : activeIsNinePm ? 'slide-9pm' : 'slide-custom'}`}
     style={style}
     aria-label="Perfumes destacados"
     aria-roledescription="carrusel"
@@ -96,9 +115,9 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
     onTouchEnd={handleTouchEnd}
     onTouchCancel={handleTouchCancel}
   >
-    {originalHero && <div className="carousel-video-layer" aria-hidden="true">
-      <video autoPlay={!reducedMotion} loop muted playsInline preload="metadata">
-        <source src="/videos/odyssey-bahamas.mp4" type="video/mp4" />
+    {heroVideo && <div className="carousel-video-layer" aria-hidden="true">
+      <video key={heroVideo} autoPlay={!reducedMotion} loop muted playsInline preload="metadata">
+        <source src={heroVideo} type="video/mp4" />
       </video>
     </div>}
     <div className="carousel-atmosphere" aria-hidden="true"><i /><i /><i /><b /></div>
@@ -114,13 +133,13 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
       <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
       <div className="hero-art">
         <div className={`hero-product-slide slide-${slideDirection}`} key={`art-${active.id}`}>
-          {originalHero
+          {heroPhoto
             ? <img
                 className="hero-bottle-cutout"
                 src={heroImage}
                 alt={`Frasco de ${active.name} de ${active.brand}`}
                 onError={(event) => {
-                  const fallback = '/products/odyssey-bahamas-bottle.png'
+                  const fallback = activeIsNinePm ? '/catalogo/9pm%20Night%20Out.avif' : '/products/odyssey-bahamas-bottle.png'
                   if (event.currentTarget.getAttribute('src') !== fallback) event.currentTarget.src = fallback
                 }}
               />
