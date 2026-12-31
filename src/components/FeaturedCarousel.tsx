@@ -13,15 +13,72 @@ const themes: Record<number, { base: string; glow: string; accent: string }> = {
 // Destacado editorial conservado del prototipo, fuera del inventario comercial.
 const odysseyEditorial: Perfume = { ...editorialHeroPerfume, id: -1 }
 
+type VideoSlide = {
+  key: string
+  match: RegExp
+  pc: string
+  mobile: string
+  image: string
+  theme: { base: string; glow: string; accent: string }
+}
+
+const videoSlides: VideoSlide[] = [
+  {
+    key: '9pm',
+    match: /9pm\s*night\s*out/i,
+    pc: '/videos/9pm-night-out-pc.mp4',
+    mobile: '/videos/9pm-night-out-mobile.mp4',
+    image: '/catalogo/9pm%20Night%20Out.avif',
+    theme: { base: '#090907', glow: '#786037', accent: '#d3b66d' },
+  },
+  {
+    key: 'valentino',
+    match: /born\s*in\s*roma\s*intense/i,
+    pc: '/videos/valentino-born-in-roma-pc.mp4',
+    mobile: '/videos/valentino-born-in-roma-mobile.mp4',
+    image: '/catalogo/Valentino%20Uomo%20Born%20In%20Roma%20Intense.webp',
+    theme: { base: '#0b090c', glow: '#5e4668', accent: '#d3b66d' },
+  },
+  {
+    key: 'khamrah',
+    match: /khamrah/i,
+    pc: '/videos/khamrah-pc.mp4',
+    mobile: '/videos/khamrah-mobile.mp4',
+    image: '/catalogo/Khamrah.webp',
+    theme: { base: '#0d0907', glow: '#7a5632', accent: '#d3b66d' },
+  },
+  {
+    key: 'rebel',
+    match: /9pm\s*rebel/i,
+    pc: '/videos/9pm-rebel-pc.mp4',
+    mobile: '/videos/9pm-rebel-mobile.mp4',
+    image: '/catalogo/9pm%20Rebel.webp',
+    theme: { base: '#080a0d', glow: '#3d5866', accent: '#d3b66d' },
+  },
+  {
+    key: 'aqua',
+    match: /aqua\s*odyssey/i,
+    pc: '/videos/odyssey-aqua-pc.mp4',
+    mobile: '/videos/odyssey-aqua-pc.mp4',
+    image: '/catalogo/Odyssey%20Aqua.avif',
+    theme: { base: '#071014', glow: '#2c6a6f', accent: '#d3b66d' },
+  },
+]
+
 export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onSelect: (perfume: Perfume) => void; promotion: Promotion | null; catalog: Perfume[] }) {
   const odyssey = catalog.find((item) => /odyssey\s*ba\s*ha\s*mas/i.test(item.name))
-  const ninePm = catalog.find((item) => /9pm\s*night\s*out/i.test(item.name))
-  const valentino = catalog.find((item) => /born\s*in\s*roma\s*intense/i.test(item.name))
+  const featured = [
+    catalog.find((item) => /9pm\s*night\s*out/i.test(item.name)),
+    catalog.find((item) => /born\s*in\s*roma\s*intense/i.test(item.name)),
+    catalog.find((item) => /khamrah/i.test(item.name)),
+    catalog.find((item) => /9pm\s*rebel/i.test(item.name)),
+    catalog.find((item) => /aqua\s*odyssey/i.test(item.name)),
+  ].filter((item): item is Perfume => Boolean(item))
+  const fallback = catalog.filter((item) => item !== odyssey && !featured.includes(item))
   const carouselProducts = [
     odyssey ?? odysseyEditorial,
-    ...(ninePm ? [ninePm] : []),
-    ...(valentino ? [valentino] : []),
-    ...catalog.filter((item) => item !== odyssey && item !== ninePm && item !== valentino).slice(0, valentino ? 0 : ninePm ? 1 : 2),
+    ...featured,
+    ...fallback.slice(0, Math.max(0, 3 - (1 + featured.length))),
   ]
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -34,27 +91,19 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
   const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next')
   const active = carouselProducts[index % carouselProducts.length]
   const originalHero = active === odysseyEditorial || active === odyssey
-  const activeIsNinePm = /9pm\s*night\s*out/i.test(active.name)
-  const activeIsValentino = /born\s*in\s*roma\s*intense/i.test(active.name)
+  const videoSlide = originalHero ? null : videoSlides.find((slide) => slide.match.test(active.name))
   const editorialOnly = active === odysseyEditorial
-  const heroPhoto = originalHero || activeIsNinePm || activeIsValentino
+  const heroPhoto = originalHero || Boolean(videoSlide)
   const heroImage = originalHero
     ? (active.imagePath?.startsWith('http') ? active.imagePath : '/products/odyssey-bahamas-bottle.png')
-    : activeIsNinePm
-      ? (active.imagePath || '/catalogo/9pm%20Night%20Out.avif')
-      : activeIsValentino
-        ? (active.imagePath || '/catalogo/Valentino%20Uomo%20Born%20In%20Roma%20Intense.webp')
-        : ''
-  const heroVideo = activeIsNinePm
-    ? (compactViewport ? '/videos/9pm-night-out-mobile.mp4' : '/videos/9pm-night-out-pc.mp4')
-    : activeIsValentino
-      ? (compactViewport ? '/videos/valentino-born-in-roma-mobile.mp4' : '/videos/valentino-born-in-roma-pc.mp4')
-      : originalHero ? '/videos/odyssey-bahamas.mp4' : null
-  const theme = activeIsNinePm
-    ? { base: '#090907', glow: '#786037', accent: '#d3b66d' }
-    : activeIsValentino
-      ? { base: '#0b090c', glow: '#5e4668', accent: '#d3b66d' }
-      : originalHero ? themes[9] : { base: '#0d0a08', glow: active.color, accent: '#d3b66d' }
+    : videoSlide ? (active.imagePath || videoSlide.image) : ''
+  const heroVideo = originalHero
+    ? '/videos/odyssey-bahamas.mp4'
+    : videoSlide ? (compactViewport ? videoSlide.mobile : videoSlide.pc) : null
+  const theme = originalHero
+    ? themes[9]
+    : videoSlide ? videoSlide.theme : { base: '#0d0a08', glow: active.color, accent: '#d3b66d' }
+  const slideClass = originalHero ? 'slide-9' : videoSlide ? `slide-${videoSlide.key}` : 'slide-custom'
   const style = { '--scene-base': theme.base, '--scene-glow': theme.glow, '--scene-accent': theme.accent } as CSSProperties
 
   useEffect(() => {
@@ -113,7 +162,7 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
 
   return <section
     id="inicio"
-    className={`hero hero-carousel ${originalHero ? 'slide-9' : activeIsNinePm ? 'slide-9pm' : activeIsValentino ? 'slide-valentino' : 'slide-custom'}`}
+    className={`hero hero-carousel ${slideClass}`}
     style={style}
     aria-label="Perfumes destacados"
     aria-roledescription="carrusel"
@@ -150,8 +199,8 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
                 src={heroImage}
                 alt={`Frasco de ${active.name} de ${active.brand}`}
                 onError={(event) => {
-                  const fallback = activeIsNinePm ? '/catalogo/9pm%20Night%20Out.avif' : activeIsValentino ? '/catalogo/Valentino%20Uomo%20Born%20In%20Roma%20Intense.webp' : '/products/odyssey-bahamas-bottle.png'
-                  if (event.currentTarget.getAttribute('src') !== fallback) event.currentTarget.src = fallback
+                  const fallbackImage = videoSlide?.image ?? '/products/odyssey-bahamas-bottle.png'
+                  if (event.currentTarget.getAttribute('src') !== fallbackImage) event.currentTarget.src = fallbackImage
                 }}
               />
             : <PerfumeArtwork perfume={active} large />}
