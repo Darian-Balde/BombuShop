@@ -201,6 +201,8 @@ body{background:var(--paper);color:var(--ink)}
 .carousel-video-layer:after{background:linear-gradient(90deg,rgba(8,8,7,.55) 0%,rgba(8,8,7,.3) 42%,rgba(8,8,7,.08) 100%),linear-gradient(0deg,rgba(8,8,7,.3) 0%,transparent 56%)}
 .hero-carousel.slide-9pm .carousel-video-layer video{transform:scale(1.16) translate(-4%,-7.5%);transform-origin:center}
 @media(max-width:700px){.hero-carousel.slide-9pm .carousel-video-layer video{transform:scale(1.12) translate(-.8%,-2.1%);transform-origin:center;object-position:50% 50%}.hero-carousel.slide-9pm .carousel-video-layer:after{background:linear-gradient(180deg,rgba(8,8,7,.72) 0%,rgba(8,8,7,.4) 30%,rgba(8,8,7,.08) 52%,rgba(8,8,7,.34) 100%)}}
+.hero-carousel.slide-valentino .carousel-video-layer video{transform:scale(1.06) translateY(2%);transform-origin:center}
+@media(max-width:700px){.hero-carousel.slide-valentino .carousel-video-layer video{transform:scale(1.12) translateY(4.5%);transform-origin:center;object-position:50% 50%}.hero-carousel.slide-valentino .carousel-video-layer:after{background:linear-gradient(180deg,rgba(8,8,7,.78) 0%,rgba(8,8,7,.52) 30%,rgba(8,8,7,.12) 52%,rgba(8,8,7,.34) 100%)}}
 .carousel-atmosphere b{border-color:#d1b36b2c;box-shadow:0 0 120px #d1b36b16}
 .carousel-arrow,.carousel-pause{border-color:#d1b36b55;color:var(--gold-bright);background:#0b0b09aa}
 .carousel-arrow:hover,.carousel-pause:hover{border-color:var(--gold-bright);background:#d1b36b20}

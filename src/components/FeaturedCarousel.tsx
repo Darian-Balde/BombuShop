@@ -16,10 +16,12 @@ const odysseyEditorial: Perfume = { ...editorialHeroPerfume, id: -1 }
 export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onSelect: (perfume: Perfume) => void; promotion: Promotion | null; catalog: Perfume[] }) {
   const odyssey = catalog.find((item) => /odyssey\s*ba\s*ha\s*mas/i.test(item.name))
   const ninePm = catalog.find((item) => /9pm\s*night\s*out/i.test(item.name))
+  const valentino = catalog.find((item) => /born\s*in\s*roma\s*intense/i.test(item.name))
   const carouselProducts = [
     odyssey ?? odysseyEditorial,
     ...(ninePm ? [ninePm] : []),
-    ...catalog.filter((item) => item !== odyssey && item !== ninePm).slice(0, ninePm ? 1 : 2),
+    ...(valentino ? [valentino] : []),
+    ...catalog.filter((item) => item !== odyssey && item !== ninePm && item !== valentino).slice(0, valentino ? 0 : ninePm ? 1 : 2),
   ]
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -33,17 +35,26 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
   const active = carouselProducts[index % carouselProducts.length]
   const originalHero = active === odysseyEditorial || active === odyssey
   const activeIsNinePm = /9pm\s*night\s*out/i.test(active.name)
+  const activeIsValentino = /born\s*in\s*roma\s*intense/i.test(active.name)
   const editorialOnly = active === odysseyEditorial
-  const heroPhoto = originalHero || activeIsNinePm
+  const heroPhoto = originalHero || activeIsNinePm || activeIsValentino
   const heroImage = originalHero
     ? (active.imagePath?.startsWith('http') ? active.imagePath : '/products/odyssey-bahamas-bottle.png')
     : activeIsNinePm
       ? (active.imagePath || '/catalogo/9pm%20Night%20Out.avif')
-      : ''
+      : activeIsValentino
+        ? (active.imagePath || '/catalogo/Valentino%20Uomo%20Born%20In%20Roma%20Intense.webp')
+        : ''
   const heroVideo = activeIsNinePm
     ? (compactViewport ? '/videos/9pm-night-out-mobile.mp4' : '/videos/9pm-night-out-pc.mp4')
-    : originalHero ? '/videos/odyssey-bahamas.mp4' : null
-  const theme = activeIsNinePm ? { base: '#090907', glow: '#786037', accent: '#d3b66d' } : originalHero ? themes[9] : { base: '#0d0a08', glow: active.color, accent: '#d3b66d' }
+    : activeIsValentino
+      ? (compactViewport ? '/videos/valentino-born-in-roma-mobile.mp4' : '/videos/valentino-born-in-roma-pc.mp4')
+      : originalHero ? '/videos/odyssey-bahamas.mp4' : null
+  const theme = activeIsNinePm
+    ? { base: '#090907', glow: '#786037', accent: '#d3b66d' }
+    : activeIsValentino
+      ? { base: '#0b090c', glow: '#5e4668', accent: '#d3b66d' }
+      : originalHero ? themes[9] : { base: '#0d0a08', glow: active.color, accent: '#d3b66d' }
   const style = { '--scene-base': theme.base, '--scene-glow': theme.glow, '--scene-accent': theme.accent } as CSSProperties
 
   useEffect(() => {
@@ -102,7 +113,7 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
 
   return <section
     id="inicio"
-    className={`hero hero-carousel ${originalHero ? 'slide-9' : activeIsNinePm ? 'slide-9pm' : 'slide-custom'}`}
+    className={`hero hero-carousel ${originalHero ? 'slide-9' : activeIsNinePm ? 'slide-9pm' : activeIsValentino ? 'slide-valentino' : 'slide-custom'}`}
     style={style}
     aria-label="Perfumes destacados"
     aria-roledescription="carrusel"
@@ -139,7 +150,7 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
                 src={heroImage}
                 alt={`Frasco de ${active.name} de ${active.brand}`}
                 onError={(event) => {
-                  const fallback = activeIsNinePm ? '/catalogo/9pm%20Night%20Out.avif' : '/products/odyssey-bahamas-bottle.png'
+                  const fallback = activeIsNinePm ? '/catalogo/9pm%20Night%20Out.avif' : activeIsValentino ? '/catalogo/Valentino%20Uomo%20Born%20In%20Roma%20Intense.webp' : '/products/odyssey-bahamas-bottle.png'
                   if (event.currentTarget.getAttribute('src') !== fallback) event.currentTarget.src = fallback
                 }}
               />
