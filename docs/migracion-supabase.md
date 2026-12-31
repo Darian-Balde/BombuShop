@@ -8,7 +8,7 @@ La vista previa local sirve las fotos desde `/catalogo/` y `/products/`. En el p
 
 ## Revisión de datos
 
-- Se prepararon 13 filas y 13 imágenes. Odyssey Pink Pop quedó a 34.000 ARS y Odyssey BA HA MAS a 42.000 ARS.
+- Se prepararon 17 filas y 17 imágenes. Odyssey Pink Pop quedó a 34.000 ARS y Odyssey BA HA MAS a 42.000 ARS. Valentino Uomo Born In Roma Intense se agregó con datos de Fragrantica y precio de referencia de 25.000 ARS (a confirmar). Khamrah, 9pm Rebel y Odyssey Mandarin Sky también se cargaron en Supabase con datos de Fragrantica y precios de referencia (42.000, 45.000 y 42.000 ARS, a confirmar).
 - Le Male Silver My Skin, Valentino Uomo Born In Roma Coral Fantasy y The Most Wanted Parfum usan los nombres de imagen confirmados.
 - Las familias, notas y acordes se tomaron de las fichas enlazadas en la columna `Fuente`. Las descripciones son resúmenes propios. Los acordes se muestran como etiquetas sin porcentajes medidos. La edición Silver My Skin utiliza las notas de Le Mâle EDT, identificado por Parfumo como su fragancia de base.
 - Las marcas se dedujeron de los nombres. La disponibilidad inicial es Disponible. Confirmarla antes de publicar.

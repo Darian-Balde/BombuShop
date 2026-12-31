@@ -494,5 +494,157 @@ export const catalogPreview: Perfume[] = [
     ],
     "sourceUrl": "https://www.parfumo.com/Perfumes/Armaf/odyssey-ba-ha-mas",
     "imagePath": "/products/odyssey-ba-hamas.svg"
+  },
+  {
+    "id": 14,
+    "name": "Valentino Uomo Born In Roma Intense",
+    "brand": "Valentino",
+    "volume": 100,
+    "price": 25000,
+    "tone": "Oriental Vainilla",
+    "state": "Disponible",
+    "notes": "Vainilla, lavanda y vetiver",
+    "description": "Una vainilla intensa y luminosa se abre paso entre la lavanda y el vetiver. Un contraste moderno entre dulzura cálida y frescura aromática, con un fondo amaderado y ligeramente ahumado.",
+    "color": "#c8aa73",
+    "accent": "#28251f",
+    "bottle": "round",
+    "accords": [
+      {
+        "name": "Lavanda",
+        "intensity": 0,
+        "color": "#d1b36b"
+      },
+      {
+        "name": "Avainillado",
+        "intensity": 0,
+        "color": "#82a077"
+      },
+      {
+        "name": "Aromático",
+        "intensity": 0,
+        "color": "#42b8c7"
+      },
+      {
+        "name": "Amaderado",
+        "intensity": 0,
+        "color": "#e85d72"
+      }
+    ],
+    "sourceUrl": "https://www.fragrantica.es/perfume/Valentino/Valentino-Uomo-Born-In-Roma-Intense-78740.html",
+    "imagePath": "/catalogo/Valentino%20Uomo%20Born%20In%20Roma%20Intense.webp"
+  },
+  {
+    "id": 15,
+    "name": "Khamrah",
+    "brand": "Lattafa",
+    "volume": 100,
+    "price": 42000,
+    "tone": "Oriental Especiada",
+    "state": "Disponible",
+    "notes": "Canela, nuez moscada, bergamota, dátiles, praliné, nardos, Mahonial, vainilla, haba tonka, Amberwood, mirra, benjuí y Akigalawood",
+    "description": "Canela, nuez moscada y bergamota abren paso a un corazón de dátiles, praliné y nardos. La vainilla, el haba tonka y las maderas cálidas construyen un fondo dulce, especiado y envolvente.",
+    "color": "#c8aa73",
+    "accent": "#28251f",
+    "bottle": "round",
+    "accords": [
+      {
+        "name": "Dulce",
+        "intensity": 0,
+        "color": "#d1b36b"
+      },
+      {
+        "name": "Especiado",
+        "intensity": 0,
+        "color": "#82a077"
+      },
+      {
+        "name": "Avainillado",
+        "intensity": 0,
+        "color": "#42b8c7"
+      },
+      {
+        "name": "Ámbar",
+        "intensity": 0,
+        "color": "#e85d72"
+      }
+    ],
+    "sourceUrl": "https://www.fragrantica.es/perfume/Lattafa-Perfumes/Khamrah-75805.html",
+    "imagePath": "/catalogo/Khamrah.webp"
+  },
+  {
+    "id": 16,
+    "name": "9pm Rebel",
+    "brand": "Afnan",
+    "volume": 100,
+    "price": 45000,
+    "tone": "Aromática Frutal",
+    "state": "Disponible",
+    "notes": "Piña, manzana Granny Smith, mandarina, musgo de roble, cedro, vainilla, madera seca, ámbar gris, caramelo y almizcle",
+    "description": "Piña, manzana verde y mandarina dan una salida frutal y tropical. El musgo de roble, el cedro y la vainilla equilibran el centro antes de un fondo de madera seca, ámbar gris, caramelo y almizcle.",
+    "color": "#c8aa73",
+    "accent": "#28251f",
+    "bottle": "round",
+    "accords": [
+      {
+        "name": "Frutado",
+        "intensity": 0,
+        "color": "#d1b36b"
+      },
+      {
+        "name": "Dulce",
+        "intensity": 0,
+        "color": "#82a077"
+      },
+      {
+        "name": "Amaderado",
+        "intensity": 0,
+        "color": "#42b8c7"
+      },
+      {
+        "name": "Tropical",
+        "intensity": 0,
+        "color": "#e85d72"
+      }
+    ],
+    "sourceUrl": "https://www.fragrantica.es/perfume/Afnan/9-PM-Rebel-99238.html",
+    "imagePath": "/catalogo/9pm%20Rebel.webp"
+  },
+  {
+    "id": 17,
+    "name": "Odyssey Mandarin Sky",
+    "brand": "Armaf",
+    "volume": 100,
+    "price": 42000,
+    "tone": "Cítrico Aromático",
+    "state": "Disponible",
+    "notes": "Mandarina, naranja, azafrán, salvia, caramelo, haba tonka, cempasúchil, ambroxan, cedro y vetiver",
+    "description": "Mandarina, naranja, azafrán y salvia abren una salida cítrica y aromática. El caramelo y el haba tonka aportan dulzura, sobre un fondo de ambroxan, cedro y vetiver.",
+    "color": "#c8aa73",
+    "accent": "#28251f",
+    "bottle": "round",
+    "accords": [
+      {
+        "name": "Cítrico",
+        "intensity": 0,
+        "color": "#d1b36b"
+      },
+      {
+        "name": "Caramelo",
+        "intensity": 0,
+        "color": "#82a077"
+      },
+      {
+        "name": "Dulce",
+        "intensity": 0,
+        "color": "#42b8c7"
+      },
+      {
+        "name": "Ámbar",
+        "intensity": 0,
+        "color": "#e85d72"
+      }
+    ],
+    "sourceUrl": "https://www.fragrantica.es/perfume/Armaf/Odyssey-Mandarin-Sky-83132.html",
+    "imagePath": "/catalogo/Odyssey%20Mandarin%20Sky.webp"
   }
 ]
