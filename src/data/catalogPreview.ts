@@ -494,5 +494,43 @@ export const catalogPreview: Perfume[] = [
     ],
     "sourceUrl": "https://www.parfumo.com/Perfumes/Armaf/odyssey-ba-ha-mas",
     "imagePath": "/products/odyssey-ba-hamas.svg"
+  },
+  {
+    "id": 14,
+    "name": "Valentino Uomo Born In Roma Intense",
+    "brand": "Valentino",
+    "volume": 100,
+    "price": 25000,
+    "tone": "Oriental Vainilla",
+    "state": "Disponible",
+    "notes": "Vainilla, lavanda y vetiver",
+    "description": "Una vainilla intensa y luminosa se abre paso entre la lavanda y el vetiver. Un contraste moderno entre dulzura cálida y frescura aromática, con un fondo amaderado y ligeramente ahumado.",
+    "color": "#c8aa73",
+    "accent": "#28251f",
+    "bottle": "round",
+    "accords": [
+      {
+        "name": "Lavanda",
+        "intensity": 0,
+        "color": "#d1b36b"
+      },
+      {
+        "name": "Avainillado",
+        "intensity": 0,
+        "color": "#82a077"
+      },
+      {
+        "name": "Aromático",
+        "intensity": 0,
+        "color": "#42b8c7"
+      },
+      {
+        "name": "Amaderado",
+        "intensity": 0,
+        "color": "#e85d72"
+      }
+    ],
+    "sourceUrl": "https://www.fragrantica.es/perfume/Valentino/Valentino-Uomo-Born-In-Roma-Intense-78740.html",
+    "imagePath": "/catalogo/Valentino%20Uomo%20Born%20In%20Roma%20Intense.webp"
   }
 ]

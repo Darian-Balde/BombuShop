@@ -37,6 +37,7 @@ const details = new Map(Object.entries({
   'Hawas Kobra': ['Rasasi', 'Hawas Kobra.avif'],
   'The Most Wanted Parfum': ['Azzaro', 'The Most Wanted Parfum.avif'],
   'Odyssey BA HA MAS': ['Armaf', null],
+  'Valentino Uomo Born In Roma Intense': ['Valentino', 'Valentino Uomo Born In Roma Intense.webp'],
 }))
 const quote = (value) => `'${String(value).replaceAll("'", "''")}'`
 const csvCell = (value) => `"${String(value).replaceAll('"', '""')}"`

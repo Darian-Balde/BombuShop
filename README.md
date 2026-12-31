@@ -23,7 +23,7 @@ npm run build
 npm run preview
 ```
 
-La compilación queda en `dist/`. El catálogo actual contiene 13 perfumes preparados desde `catalogo/catalogo_perfumes_bombu.csv`; las fichas, precios y disponibilidad deben validarse con el cliente antes de una publicación comercial. En Windows, si PowerShell bloquea `npm.ps1`, usar `npm.cmd run build` y `npm.cmd run test:catalog`.
+La compilación queda en `dist/`. El catálogo actual contiene 14 perfumes preparados desde `catalogo/catalogo_perfumes_bombu.csv`; las fichas, precios y disponibilidad deben validarse con el cliente antes de una publicación comercial. En Windows, si PowerShell bloquea `npm.ps1`, usar `npm.cmd run build` y `npm.cmd run test:catalog`.
 
 ## Panel administrador y Supabase
 
