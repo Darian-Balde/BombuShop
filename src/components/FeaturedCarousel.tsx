@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type TouchEvent } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { editorialHeroPerfume, type Perfume } from '../data/perfumes'
 import PerfumeArtwork from './PerfumeArtwork'
@@ -20,6 +20,8 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
+  const [touching, setTouching] = useState(false)
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [slideDirection, setSlideDirection] = useState<'next' | 'prev'>('next')
   const active = carouselProducts[index % carouselProducts.length]
@@ -39,13 +41,13 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
   }, [])
 
   useEffect(() => {
-    if (paused || hovered || focused || reducedMotion) return
+    if (paused || hovered || focused || touching || reducedMotion) return
     const timer = window.setInterval(() => {
       setSlideDirection('next')
       setIndex((current) => (current + 1) % carouselProducts.length)
     }, 7200)
     return () => window.clearInterval(timer)
-  }, [focused, hovered, index, paused, reducedMotion])
+  }, [focused, hovered, index, paused, reducedMotion, touching])
 
   const goTo = (nextIndex: number, direction: 'next' | 'prev') => {
     if (nextIndex === index) return
@@ -54,6 +56,30 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
   }
   const previous = () => goTo((index - 1 + carouselProducts.length) % carouselProducts.length, 'prev')
   const next = () => goTo((index + 1) % carouselProducts.length, 'next')
+
+  const handleTouchStart = (event: TouchEvent<HTMLElement>) => {
+    const touch = event.touches[0]
+    if (!touch) return
+    touchStart.current = { x: touch.clientX, y: touch.clientY }
+    setTouching(true)
+  }
+  const handleTouchEnd = (event: TouchEvent<HTMLElement>) => {
+    const start = touchStart.current
+    touchStart.current = null
+    setTouching(false)
+    if (!start) return
+    const touch = event.changedTouches[0]
+    if (!touch) return
+    const deltaX = touch.clientX - start.x
+    const deltaY = touch.clientY - start.y
+    if (Math.abs(deltaX) < 45 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.2) return
+    if (deltaX < 0) next()
+    else previous()
+  }
+  const handleTouchCancel = () => {
+    touchStart.current = null
+    setTouching(false)
+  }
 
   return <section
     id="inicio"
@@ -66,6 +92,9 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
     onFocusCapture={() => setFocused(true)}
     onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false) }}
     onKeyDown={(event) => { if (event.key === 'ArrowLeft') previous(); if (event.key === 'ArrowRight') next() }}
+    onTouchStart={handleTouchStart}
+    onTouchEnd={handleTouchEnd}
+    onTouchCancel={handleTouchCancel}
   >
     {originalHero && <div className="carousel-video-layer" aria-hidden="true">
       <video autoPlay={!reducedMotion} loop muted playsInline preload="metadata">

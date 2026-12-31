@@ -11,6 +11,7 @@ export default function PerfumeCard({ perfume, onOpen, salePrice }: { perfume: P
     <button className="product-art-button" onClick={() => onOpen(perfume)} aria-label={`Ver detalles de ${perfume.name}`}>
       <PerfumeArtwork perfume={perfume} />
       <span className={`status ${statusClass[perfume.state]}`}><i />{perfume.state}</span>
+      {perfume.gender && <span className={`gender-badge gender-${perfume.gender.toLowerCase()}`}>{perfume.gender}</span>}
       <span className="view-product"><ArrowUpRight size={16} strokeWidth={1.7} /></span>
     </button>
     <div className="product-copy">

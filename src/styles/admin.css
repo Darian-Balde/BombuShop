@@ -1641,34 +1641,75 @@ dialog.admin-confirm-dialog::backdrop {
   min-height: 92px;
 }
 
-.admin-color-field {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 0 12px;
-  border: 1px solid var(--adm-line-strong);
-  background: #fffdf8;
-}
-
-.admin-color-field input[type="color"] {
-  width: 28px;
-  height: 28px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.admin-color-field span {
-  font-size: 13.5px;
-  color: var(--adm-muted);
-}
-
 .admin-accord-editor {
   padding-top: 18px;
   border-top: 1px solid var(--adm-line);
+}
+
+.admin-tag-editor {
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--adm-line);
+}
+
+.admin-tag-editor > strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #363228;
+}
+
+.admin-tag-editor > small {
+  display: block;
+  margin-top: -6px;
+  font-size: 12.5px;
+  color: var(--adm-muted);
+}
+
+.admin-tag-group {
+  display: grid;
+  gap: 7px;
+}
+
+.admin-tag-group-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #363228;
+}
+
+.admin-tag-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.admin-tag-toggle {
+  padding: 7px 12px;
+  border: 1px solid var(--adm-line-strong);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #4a4334;
+  font-size: 12.5px;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+
+.admin-tag-toggle:hover:not(:disabled) {
+  border-color: var(--adm-gold-ink);
+  color: var(--adm-gold-ink);
+}
+
+.admin-tag-toggle.selected {
+  border-color: var(--adm-gold);
+  background: var(--adm-obsidian-2);
+  color: var(--adm-gold-bright);
+  font-weight: 600;
+}
+
+.admin-tag-toggle:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .admin-accord-heading {

@@ -1,4 +1,13 @@
 export type PerfumeState = 'Disponible' | 'Sin stock' | 'En camino' | 'Próximamente'
+export type PerfumeGender = 'Hombre' | 'Mujer' | 'Unisex'
+export type PerfumeSeason = 'Invierno' | 'Primavera' | 'Verano' | 'Otoño'
+export type PerfumeMoment = 'Día' | 'Noche'
+export type PerfumeOccasion = 'Diario' | 'Fiesta' | 'Cita' | 'Oficina'
+
+export const PERFUME_GENDERS: PerfumeGender[] = ['Hombre', 'Mujer', 'Unisex']
+export const PERFUME_SEASONS: PerfumeSeason[] = ['Invierno', 'Primavera', 'Verano', 'Otoño']
+export const PERFUME_MOMENTS: PerfumeMoment[] = ['Día', 'Noche']
+export const PERFUME_OCCASIONS: PerfumeOccasion[] = ['Diario', 'Fiesta', 'Cita', 'Oficina']
 export type Promotion = {
   id?: number
   active: boolean
@@ -22,6 +31,10 @@ export type Perfume = {
   bottle: 'round' | 'square' | 'tall'
   imagePath?: string
   audience?: string
+  gender?: PerfumeGender | null
+  seasons?: PerfumeSeason[]
+  moments?: PerfumeMoment[]
+  occasions?: PerfumeOccasion[]
   sourceUrl?: string
   featuredPosition?: number | null
   accords?: { name: string; intensity: number; color: string }[]
