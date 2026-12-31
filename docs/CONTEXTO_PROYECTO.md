@@ -14,7 +14,7 @@ Vitrina digital de perfumería de Jujuy con catálogo, destacados, contacto por 
 - `src/components/AdminPanel.tsx` y `src/components/admin/` implementan el panel modular (login, resumen, perfumes, promociones, drawer de edición, confirmación de borrado y miniaturas). `src/data/perfumes.ts` contiene solo los tipos del dominio y el destacado editorial de respaldo.
 - `src/data/supabaseCatalog.ts` consulta y escribe las tablas remotas mediante `@supabase/supabase-js`, y sube imágenes al bucket `Perfumes` de Supabase Storage.
 - `src/data/catalogMapping.ts` convierte filas de la base al modelo de la vitrina.
-- `catalogo/catalogo_perfumes_bombu.csv` contiene 14 perfumes con precios, notas, familias, acordes, descripciones y fuentes.
+- `catalogo/catalogo_perfumes_bombu.csv` contiene 17 perfumes con precios, notas, familias, acordes, descripciones y fuentes.
 - `scripts/prepare-catalog.mjs` genera la vista previa local, copia imágenes y genera el SQL de importación.
 - La vista previa local sirve imágenes desde `public/catalogo/` y `public/products/`. En remoto, las 13 fotos están en el bucket público `Perfumes` y `image_path` guarda su URL pública; el panel sube las imágenes nuevas al mismo bucket con ruta `timestamp-slug.ext`.
 - `npm run test:catalog` valida el catálogo generado y sus imágenes. `npm run build` compila la aplicación. En Windows, si PowerShell bloquea `npm.ps1`, usar `npm.cmd run build` y `npm.cmd run test:catalog`.
