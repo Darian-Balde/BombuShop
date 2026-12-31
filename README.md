@@ -23,7 +23,7 @@ npm run build
 npm run preview
 ```
 
-La compilación queda en `dist/`. El catálogo actual contiene 17 perfumes preparados desde `catalogo/catalogo_perfumes_bombu.csv`; las fichas, precios y disponibilidad deben validarse con el cliente antes de una publicación comercial. En Windows, si PowerShell bloquea `npm.ps1`, usar `npm.cmd run build` y `npm.cmd run test:catalog`.
+La compilación queda en `dist/`. El catálogo actual contiene 17 perfumes preparados desde `catalogo/catalogo_perfumes_bombu.csv`; las fichas, precios y disponibilidad deben validarse con el cliente antes de una publicación comercial. En Windows, si PowerShell bloquea `npm.ps1`, usar `npm.cmd run build`, `npm.cmd run test:catalog` y `npm.cmd run test:media`.
 
 ## Panel administrador y Supabase
 
@@ -45,6 +45,6 @@ En la fase de prototipo también se incorporó una ilustración editorial origin
 - `supabase/migrations/`: esquema, regularización, RLS y Storage del proyecto.
 - `catalogo/`: CSV y fotos fuente; `public/`: imágenes, video y assets servidos por la vitrina.
 - `scripts/`: preparación y verificación del catálogo.
-- `docs/`: contexto de continuidad, migración a Supabase, plan de desarrollo (`plan-de-desarrollo.md`), SQL de importación inicial y capturas de referencia en `docs/referencia/`.
+- `docs/`: contexto de continuidad, migración a Supabase, rendimiento de medios (`rendimiento-media.md`), plan de desarrollo (`plan-de-desarrollo.md`), SQL de importación inicial y capturas de referencia en `docs/referencia/`.
 
 Las variables para servicios externos se documentan en `.env.example`. Nunca agregues secretos a Git; usa `.env.local` para desarrollo y la configuración segura del proveedor al publicar.

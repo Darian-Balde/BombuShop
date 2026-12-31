@@ -9,6 +9,8 @@ type VideoSlide = {
   match: RegExp
   pc: string
   mobile: string
+  posterPc: string
+  posterMobile: string
   image: string
   theme: { base: string; glow: string; accent: string }
 }
@@ -17,40 +19,50 @@ const videoSlides: VideoSlide[] = [
   {
     key: '9pm',
     match: /9pm\s*night\s*out/i,
-    pc: '/videos/9pm-night-out-pc.mp4',
-    mobile: '/videos/9pm-night-out-mobile.mp4',
+    pc: '/videos/9pm-night-out-pc.mp4?v=2',
+    mobile: '/videos/9pm-night-out-mobile.mp4?v=2',
+    posterPc: '/videos/posters/9pm-night-out-pc.webp',
+    posterMobile: '/videos/posters/9pm-night-out-mobile.webp',
     image: '/catalogo/9pm%20Night%20Out.avif',
     theme: { base: '#090907', glow: '#786037', accent: '#d3b66d' },
   },
   {
     key: 'valentino',
     match: /born\s*in\s*roma\s*intense/i,
-    pc: '/videos/valentino-born-in-roma-pc.mp4',
-    mobile: '/videos/valentino-born-in-roma-mobile.mp4',
+    pc: '/videos/valentino-born-in-roma-pc.mp4?v=2',
+    mobile: '/videos/valentino-born-in-roma-mobile.mp4?v=2',
+    posterPc: '/videos/posters/valentino-born-in-roma-pc.webp',
+    posterMobile: '/videos/posters/valentino-born-in-roma-mobile.webp',
     image: '/catalogo/Valentino%20Uomo%20Born%20In%20Roma%20Intense.webp',
     theme: { base: '#0b090c', glow: '#5e4668', accent: '#d3b66d' },
   },
   {
     key: 'khamrah',
     match: /khamrah/i,
-    pc: '/videos/khamrah-pc.mp4',
-    mobile: '/videos/khamrah-mobile.mp4',
+    pc: '/videos/khamrah-pc.mp4?v=2',
+    mobile: '/videos/khamrah-mobile.mp4?v=2',
+    posterPc: '/videos/posters/khamrah-pc.webp',
+    posterMobile: '/videos/posters/khamrah-mobile.webp',
     image: '/catalogo/Khamrah.webp',
     theme: { base: '#0d0907', glow: '#7a5632', accent: '#d3b66d' },
   },
   {
     key: 'rebel',
     match: /9pm\s*rebel/i,
-    pc: '/videos/9pm-rebel-pc.mp4',
-    mobile: '/videos/9pm-rebel-mobile.mp4',
+    pc: '/videos/9pm-rebel-pc.mp4?v=2',
+    mobile: '/videos/9pm-rebel-mobile.mp4?v=2',
+    posterPc: '/videos/posters/9pm-rebel-pc.webp',
+    posterMobile: '/videos/posters/9pm-rebel-mobile.webp',
     image: '/catalogo/9pm%20Rebel.webp',
     theme: { base: '#080a0d', glow: '#3d5866', accent: '#d3b66d' },
   },
   {
     key: 'aqua',
     match: /aqua\s*odyssey/i,
-    pc: '/videos/odyssey-aqua-pc.mp4',
-    mobile: '/videos/odyssey-aqua-pc.mp4',
+    pc: '/videos/odyssey-aqua-pc.mp4?v=2',
+    mobile: '/videos/odyssey-aqua-pc.mp4?v=2',
+    posterPc: '/videos/posters/odyssey-aqua-pc.webp',
+    posterMobile: '/videos/posters/odyssey-aqua-pc.webp',
     image: '/catalogo/Odyssey%20Aqua.avif',
     theme: { base: '#071014', glow: '#2c6a6f', accent: '#d3b66d' },
   },
@@ -105,6 +117,7 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
   const heroPhoto = Boolean(videoSlide)
   const heroImage = videoSlide ? (active.imagePath || videoSlide.image) : ''
   const heroVideo = videoSlide ? (compactViewport ? videoSlide.mobile : videoSlide.pc) : null
+  const heroPoster = videoSlide ? (compactViewport ? videoSlide.posterMobile : videoSlide.posterPc) : undefined
   const theme = videoSlide ? videoSlide.theme : { base: '#0d0a08', glow: active.color, accent: '#d3b66d' }
   const slideClass = videoSlide ? `slide-${videoSlide.key}` : 'slide-custom'
   const style = { '--scene-base': theme.base, '--scene-glow': theme.glow, '--scene-accent': theme.accent } as CSSProperties
@@ -157,7 +170,7 @@ export default function FeaturedCarousel({ onSelect, promotion, catalog }: { onS
     onTouchCancel={handleTouchCancel}
   >
     {heroVideo && <div className="carousel-video-layer" aria-hidden="true">
-      <video key={heroVideo} autoPlay={!reducedMotion} loop muted playsInline preload="metadata">
+      <video key={heroVideo} poster={heroPoster} autoPlay={!reducedMotion} loop muted playsInline preload="metadata">
         <source src={heroVideo} type="video/mp4" />
       </video>
     </div>}
